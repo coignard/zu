@@ -427,6 +427,11 @@ msgstr ""
 msgid "Cannot make backup: %s"
 msgstr "Nu se poate realiza o copie de rezervă: %s"
 
+#: src/files.c:1754
+#, c-format
+msgid "New password for %s"
+msgstr ""
+
 #: src/files.c:1684
 msgid "New password"
 msgstr ""
@@ -459,6 +464,11 @@ msgstr "Eroare la scrierea %s: %s"
 #: src/files.c:1856
 msgid "Writing..."
 msgstr "Se scrie..."
+
+#. TRANSLATORS: Try to keep this message at most 76 characters.
+#: src/files.c:1972
+msgid "No spare copy can be made; overwrite the file anyway? "
+msgstr ""
 
 #. TRANSLATORS: The %s is the name of a file with the full text.
 #: src/files.c:1909
@@ -1533,8 +1543,8 @@ msgstr ""
 "inserat acolo unde se află poziția cursorului.\n"
 "\n"
 " Dacă ați compilat zu cu capacitatea de a gestiona simultan mai multe spații "
-"de fișiere și ați activat această opțiune cu opțiunea din linie de comandă -"
-"F sau --multibuffer, comutatorul Meta-F, sau prin fișierul zurc, inserarea "
+"de fișiere și ați activat această opțiune cu opțiunea din linie de comandă "
+"-F sau --multibuffer, comutatorul Meta-F, sau prin fișierul zurc, inserarea "
 "unui fișier va face ca acesta să fie încărcat într-un spațiu separat "
 "(folosiți M-, și M-. pentru a comuta între spațiile de fișiere). "
 

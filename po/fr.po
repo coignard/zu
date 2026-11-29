@@ -14,8 +14,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/coignard/zu/issues\n"
 "POT-Creation-Date: 2026-11-27 13:43+0000\n"
 "PO-Revision-Date: 2026-10-13 21:51+0200\n"
-"Last-Translator: Jean-Philippe Guérard <jean-philippe.guerard@corbeaunoir."
-"org>\n"
+"Last-Translator: Jean-Philippe Guérard <jean-"
+"philippe.guerard@corbeaunoir.org>\n"
 "Language-Team: French <traduc@traduc.org>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -417,6 +417,11 @@ msgstr ""
 msgid "Cannot make backup: %s"
 msgstr "Copie de sécurité impossible : %s"
 
+#: src/files.c:1754
+#, c-format
+msgid "New password for %s"
+msgstr ""
+
 #: src/files.c:1684
 msgid "New password"
 msgstr ""
@@ -449,6 +454,11 @@ msgstr "Erreur lors de l'écriture de %s : %s"
 #: src/files.c:1856
 msgid "Writing..."
 msgstr "Écriture..."
+
+#. TRANSLATORS: Try to keep this message at most 76 characters.
+#: src/files.c:1972
+msgid "No spare copy can be made; overwrite the file anyway? "
+msgstr ""
 
 #. TRANSLATORS: The %s is the name of a file with the full text.
 #: src/files.c:1909

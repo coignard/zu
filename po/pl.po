@@ -417,6 +417,11 @@ msgstr "Nie można utworzyć kopii zapasowej: mam zapisać bieżący plik mimo t
 msgid "Cannot make backup: %s"
 msgstr "Nie można utworzyć kopii zapasowej: %s"
 
+#: src/files.c:1754
+#, c-format
+msgid "New password for %s"
+msgstr ""
+
 #: src/files.c:1684
 msgid "New password"
 msgstr ""
@@ -449,6 +454,11 @@ msgstr "Błąd zapisu %s: %s"
 #: src/files.c:1856
 msgid "Writing..."
 msgstr "Zapisywanie..."
+
+#. TRANSLATORS: Try to keep this message at most 76 characters.
+#: src/files.c:1972
+msgid "No spare copy can be made; overwrite the file anyway? "
+msgstr ""
 
 #. TRANSLATORS: The %s is the name of a file with the full text.
 #: src/files.c:1909
