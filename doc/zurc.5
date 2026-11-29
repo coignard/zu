@@ -16,32 +16,32 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH NANORC 5 "October 2026" "GNU nano 9.3"
+.TH ZURC 5 "November 2026" "zu 0.1.0"
 
 .SH NAME
-nanorc \- GNU nano's configuration file
+zurc \- zu's configuration file
 
 .SH DESCRIPTION
-The \fInanorc\fR files contain the default settings for \fBnano\fR,
+The \fIzurc\fR files contain the default settings for \fBzu\fR,
 a small and friendly text editor.  During startup, if \fB\-\-\%rcfile\fR
-is not given, \fBnano\fR reads two files: first the system-wide settings,
-from \fI/etc/\:nanorc\fR (the exact path might be different on your system),
-and then the user-specific settings, either from \fI\[ti]/.nanorc\fR or from
-\fI\%$XDG_CONFIG_HOME/\:nano/\:nanorc\fR or from \fI\[ti]\%/.config/\:nano/\:nanorc\fR,
+is not given, \fBzu\fR reads two files: first the system-wide settings,
+from \fI/etc/\:zurc\fR (the exact path might be different on your system),
+and then the user-specific settings, either from \fI\[ti]/.zurc\fR or from
+\fI\%$XDG_CONFIG_HOME/\:zu/\:zurc\fR or from \fI\[ti]\%/.config/\:zu/\:zurc\fR,
 whichever is encountered first.  If \fB\-\-\%rcfile\fR is given,
-\fBnano\fR reads just the specified settings file.
+\fBzu\fR reads just the specified settings file.
 
 .SH NOTICES
-Since version 9.0, all lines are scrolled horizontally together
+Since nano 9.0, all lines are scrolled horizontally together
 (when the cursor approaches the edge), by just the amount needed,
 instead of scrolling only the current line by a large step.
 If you prefer the old behavior, you can use \fB\-\-\%solo\fR on the
-command line or \fBset \%solosidescroll\fR in your \fInanorc\fR.
+command line or \fBset \%solosidescroll\fR in your \fIzurc\fR.
 .sp
-Also since version 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
+Also since nano 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
 been reassigned to the \fB\%scrollleft\fR and \fB\%scrollright\fR functions.
-If you want those keystrokes to do what they did before version 9.0,
-add these two lines at the end of your \fInanorc\fR file:
+If you want those keystrokes to do what they did before nano 9.0,
+add these two lines at the end of your \fIzurc\fR file:
 .sp
 .RS 4
 .B bind M\-< prevbuf main
@@ -49,36 +49,32 @@ add these two lines at the end of your \fInanorc\fR file:
 .B bind M\-> nextbuf main
 .RE
 .sp
-Since version 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
+Since nano 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
 \fB^B\fR starts a backward search, \fBM\-F\fR searches the next occurrence
 forward, and \fBM\-B\fR searches the next occurrence backward.  If you want
-those keystrokes to do what they did before version 8.0, add the following
-four lines at the end of your \fInanorc\fR file:
+\fB^F\fR and \fB^B\fR to do what they did before nano 8.0, add the following
+two lines at the end of your \fIzurc\fR file:
 .sp
 .RS 4
 .B bind ^F forward main
 .br
 .B bind ^B back main
-.br
-.B bind M\-F formatter main
-.br
-.B bind M\-B linter main
 .RE
 .sp
 
 .SH OPTIONS
 The configuration file accepts a series of \fBset\fR and \fB\%unset\fR
-commands, which can be used to configure \fBnano\fR on startup without using
+commands, which can be used to configure \fBzu\fR on startup without using
 command-line options.  Additionally, there are some commands to define
 syntax highlighting and to rebind keys \[em] see the two separate sections
-on those.  \fBnano\fR reads one command per line.
+on those.  \fBzu\fR reads one command per line.
 All commands and keywords should be written in lowercase.
 .sp
-Options in \fInanorc\fR files take precedence over \fBnano\fR's defaults, and
-command-line options override \fInanorc\fR settings.  Also, options that
+Options in \fIzurc\fR files take precedence over \fBzu\fR's defaults, and
+command-line options override \fIzurc\fR settings.  Also, options that
 do not take an argument are unset by default.  So using the \fB\%unset\fR
 command is only needed when wanting to override a setting of the system's
-\fInanorc\fR file in your own \fInanorc\fR.  Options that take an
+\fIzurc\fR file in your own \fIzurc\fR.  Options that take an
 argument cannot be unset.
 .sp
 Quotes inside the \fI\%characters\fR  parameters below should not be escaped.
@@ -94,6 +90,16 @@ When backing up files, allow the backup to succeed even if its permissions
 can't be (re)set due to special OS considerations.  You should
 NOT enable this option unless you are sure you need it.
 .TP
+.B set argonmemory \fInumber\fR
+Let Argon2id use \fI\%number\fR mebibytes of memory when deriving the key
+from a new password.  The value of \fI\%number\fR must be between 64 and 4096.
+The default value is \fB64\fR.
+.TP
+.B set argonpasses \fInumber\fR
+Let Argon2id make \fI\%number\fR passes over its memory when deriving the key
+from a new password.  The value of \fI\%number\fR must be between 3 and 100.
+The default value is \fB3\fR.
+.TP
 .B set atblanks
 When soft line wrapping is enabled, make it wrap lines at blank characters
 (tabs and spaces) instead of always at the edge of the screen.
@@ -106,6 +112,7 @@ line is the beginning of a paragraph).
 .B set backup
 When saving a file, create a backup file by adding a tilde (\fB\[ti]\fR) to
 the file's name.
+Only a file that is encrypted already gets backed up.
 .TP
 .B set backupdir \fIdirectory\fR
 Make and keep not just one backup file, but make and keep a uniquely
@@ -181,8 +188,8 @@ Draw a vertical stripe at the given column, to help judge the width of the
 text.  (The color of the stripe can be changed with \fBset \%stripecolor\fR.)
 .TP
 .B set historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
+Ignored: search strings, replacement strings, and executed commands
+are never saved, as they could reveal what an encrypted file contains.
 .TP
 .B set indicator
 Display a \[lq]scrollbar\[rq] on the righthand side of the edit window.
@@ -203,12 +210,6 @@ Display line numbers to the left of the text area.
 .TP
 .B set locking
 Use vim-style lock-files when editing files.
-.TP
-.B set magic
-When neither the file's name nor its first line give a clue,
-try using \fI\%libmagic\fR to determine the applicable syntax.
-(Calling \fI\%libmagic\fR can be relatively time consuming.
-It is therefore not done by default.)
 .TP
 .BI "set matchbrackets """ characters """"
 Specify the opening and closing brackets that can be found by bracket
@@ -271,7 +272,7 @@ Use this color combination for line numbers.
 See \fBset \%titlecolor\fR for more details.
 .TP
 .B set operatingdir \fIdirectory\fR
-At startup, make \fBnano\fR change to the given \fI\%directory\fR, and allow
+At startup, make \fBzu\fR change to the given \fI\%directory\fR, and allow
 reading and writing files only in this directory and its subdirectories.
 .TP
 .B set positionlog
@@ -313,7 +314,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the \fI\%terminfo\fR terminal description that is used
 does not fully match the actual behavior of your terminal.  This can
 happen when you ssh into a BSD machine, for example.)
-Using this option disables \fBnano\fR's mouse support.
+Using this option disables \fBzu\fR's mouse support.
 .TP
 .B set rebinddelete
 Interpret the Delete and Backspace keys differently so that both Backspace
@@ -322,7 +323,7 @@ system either Backspace acts like Delete or Delete acts like Backspace.
 .TP
 .B set regexp
 Do regular-expression searches by default.
-Regular expressions in \fBnano\fR are of the extended type (ERE).
+Regular expressions in \fBzu\fR are of the extended type (ERE).
 .TP
 .B set saveonexit
 Save a changed buffer automatically on exit (\fB^X\fR); don't prompt.
@@ -357,11 +358,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior \[em] the only behavior that \fBnano\fR knew.
-.TP
-.B set speller """\fIprogram\fR [\fIargument \fR...]\fB"""
-Use the given \fIprogram\fR to do spell checking and correcting, instead of
-using the built-in corrector that calls \fB\%hunspell\fR(1) or \fBspell\fR(1).
+behavior \[em] the only behavior that nano knew.
 .TP
 .B set spotlightcolor \fR[\fBbold,\fR][\fBitalic,\fR]\fIfgcolor\fB,\fIbgcolor\fR
 Use this color combination for highlighting a search match.
@@ -413,7 +410,7 @@ other valid (but unprefixable) color names are:
 \[em] where \fB\%normal\fR means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with \fB#\fR, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells \fBnano\fR to select from the
+green, and blue, respectively.  This tells \fBzu\fR to select from the
 available palette the color that approximates the given values.
 
 Either "\fIfgcolor\fR" or "\fB,\fIbgcolor\fR" may be left out,
@@ -426,7 +423,7 @@ Remove trailing whitespace from wrapped lines when automatic
 hard-wrapping occurs or when text is justified.
 .TP
 .B set unix
-Save a file by default in Unix format.  This overrides \fBnano\fR's
+Save a file by default in Unix format.  This overrides \fBzu\fR's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use \fBset \%noconvert\fR.)
 .TP
@@ -462,9 +459,9 @@ is done via regular expressions (see the \fB\%color\fR command below).
 This is inherently imperfect, because regular expressions are not
 powerful enough to fully parse a file.  Nevertheless, regular
 expressions can do a lot and are easy to make, so they are a
-good fit for a small editor like \fBnano\fR.
+good fit for a small editor like \fBzu\fR.
 .sp
-All regular expressions in \fBnano\fR are POSIX extended regular expressions.
+All regular expressions in \fBzu\fR are POSIX extended regular expressions.
 This means that \fB.\fR, \fB?\fR, \fB*\fR, \fB+\fR, \fB^\fR, \fB$\fR, and
 several other characters are special.
 The period \fB.\fR matches any single character,
@@ -478,7 +475,7 @@ It also means that lookahead and lookbehind are not possible.
 A complete explanation can be found in the manual page of GNU grep:
 \fBman grep\fR.
 .sp
-Each regular expression in a \fInanorc\fR file should be wrapped in
+Each regular expression in a \fIzurc\fR file should be wrapped in
 double quotes (\fB""\fR).  Multiple regular expressions can follow
 each other on a line by separating them with blanks.  This means that
 a regular expression cannot contain a double quote followed by a blank.
@@ -495,7 +492,7 @@ All subsequent \fB\%color\fR and other such commands
 are added to this syntax, until a new \fB\%syntax\fR
 command is encountered.
 .sp
-When \fBnano\fR is run, this syntax is automatically
+When \fBzu\fR is run, this syntax is automatically
 activated (for the relevant buffer) if the absolute filename
 matches the extended regular expression \fI\%fileregex\fR.
 Or the syntax can be explicitly activated (for all buffers)
@@ -511,20 +508,6 @@ is the same as not having a syntax at all.
 If from all defined syntaxes no \fI\%fileregex\fR matched, then compare
 this \fI\%regex\fR (or regexes) against the first line of the current file,
 to determine whether this syntax should be used for it.
-.TP
-.BI "magic """ regex """ " \fR...
-If no \fIfileregex\fR matched and no \fB\%header\fR regex matched
-either, then compare this \fI\%regex\fR (or regexes) against the
-result of querying the \fI\%magic\fR database about the current
-file, to determine whether this syntax should be used for it.
-(This querying is done only when \fI\%libmagic\fR is actually installed
-on the system and \fB\-\-\%magic\fR or \fBset \%magic\fR was given.)
-.TP
-.BI formatter " program " \fR[ "argument " \fR...]
-Run the given \fIprogram\fR on the full contents of the current buffer.
-.TP
-.BI linter " program " \fR[ "argument " \fR...]
-Use the given \fIprogram\fR to run a syntax check on the current buffer.
 .TP
 .BI "comment """ string """"
 Use the given \fIstring\fR for commenting and uncommenting lines.
@@ -563,7 +546,7 @@ other valid (but unprefixable) color names are:
 \[em] where \fB\%normal\fR means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with \fB#\fR, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells \fBnano\fR to select from the
+green, and blue, respectively.  This tells \fBzu\fR to select from the
 available palette the color that approximates the given values.
 
 The color pair may be preceded by \fBbold\fR and/or \fB\%italic\fR
@@ -596,8 +579,7 @@ to \fB\%icolor\fR.
 .BI extendsyntax " name command argument " \fR...
 Extend the syntax previously defined as \fIname\fR with another
 \fI\%command\fR.  This allows adding a new \fB\%color\fR, \fB\%icolor\fR,
-\fB\%header\fR, \fB\%magic\fR, \fB\%formatter\fR, \fB\%linter\fR,
-\fB\%comment\fR, or \fB\%tabgives\fR
+\fB\%header\fR, \fB\%comment\fR, or \fB\%tabgives\fR
 command to an already defined syntax \[em] useful when you want to
 slightly improve a syntax defined in one of the system-installed
 files (which normally are not writable).
@@ -624,9 +606,9 @@ menus where the key exists when \fBall\fR is used).
 .sp
 Note that \fBbind \fIkey\fR \fB"{\fI\%function\fB}"\fR \fI\%menu\fR is equivalent
 to \fBbind \fIkey\fR \fI\%function\fR \fI\%menu\fR, except that for the latter form
-\fBnano\fR checks the availability of the \fI\%function\fR in the given \fI\%menu\fR
+\fBzu\fR checks the availability of the \fI\%function\fR in the given \fI\%menu\fR
 at startup time (and reports an error if it does not exist there), whereas for the
-first form \fBnano\fR checks at execution time that the \fI\%function\fR exists
+first form \fBzu\fR checks at execution time that the \fI\%function\fR exists
 but not whether it makes any sense in the current menu.  The user has to take care
 that a function name between braces (or any sequence of them) is appropriate.
 Strange behavior or even a crash can result when the braced name is unfitting.
@@ -750,27 +732,6 @@ and characters in the current buffer (or in the marked region).
 .B execute
 Prompts for a program to execute.  The program's output is inserted
 into the current buffer \[em] or into a new buffer when \fBM\-F\fR is toggled.
-When the program's name is preceded by a pipe symbol (\fB|\fR), then the
-current buffer (or the marked region) is piped to the program, and the
-output of the program replaces the buffer (or the marked region).
-.TP
-.B speller
-Invokes a spell-checking program, either the default \fB\%hunspell\fR(1) or GNU
-\fBspell\fR(1), or the one defined by \fB\-\-\%speller\fR or \fBset \%speller\fR.
-.TP
-.B formatter
-Invokes a full-buffer-processing program (if the active syntax defines one).
-(The current buffer is written out to a temporary file, the program
-is run on it, and then the temporary file is read back in, replacing
-the contents of the buffer.)
-.TP
-.B linter
-Invokes a syntax-checking program (if the active syntax defines one).
-If this program produces lines of the form "filename:linenum:charnum:
-some message", then the cursor is put at the indicated position
-in the mentioned file while showing "some message" on the status bar.
-You can move from message to message with <PgUp> and <PgDn>,
-and leave linting mode with \fB^C\fR or <Enter>.
 .TP
 .B justify
 Justifies the current paragraph (or the marked region).
@@ -965,10 +926,6 @@ Toggles between searching for something and replacing something.
 .B flipexecute
 Switches from inserting a file to executing a command.
 .TP
-.B flippipe
-When executing a command, toggles whether the current buffer (or marked
-region) is piped to the command.
-.TP
 .B flipnewbuffer
 When reading in a file or executing a command, toggles between inserting
 the result into the current buffer and into a new empty buffer.
@@ -980,18 +937,12 @@ it from DOS format.  Converting is the default.
 .B dosformat
 When writing a file, switches to writing DOS format (CR+LF line endings).
 .TP
-.B append
-When writing a file, appends to the end instead of overwriting.
-.TP
-.B prepend
-When writing a file, \[lq]prepends\[rq] (writes at the beginning) instead of overwriting.
-.TP
 .B backup
 When writing a file, creates a backup of the current file.
 .TP
 .B discardbuffer
 Discards the current buffer without saving (when in the Write Out menu).
-When it was the last buffer, then \fBnano\fR exits with error status 2.
+When it was the last buffer, then \fBzu\fR exits with error status 2.
 .TP
 .B browser
 Starts the file browser (in the Read File and Write Out menus),
@@ -1009,8 +960,8 @@ Goes to the last file in the list when using the file browser.
 .TP
 .B nohelp
 Toggles the presence of the two-line list of key bindings at the bottom of the screen.
-(This toggle is special: it is available in all menus except the help viewer
-and the linter.  All further toggles are available in the main menu only.)
+(This toggle is special: it is available in all menus except the help viewer.
+All further toggles are available in the main menu only.)
 .TP
 .B zero
 Toggles the presence of title bar and status bar.
@@ -1095,15 +1046,7 @@ The \&'search for a file' menu in the file browser.
 The \&'go to directory' menu in the file browser.
 .TP
 .B execute
-The menu for inserting the output from an external command,
-or for filtering the buffer (or the marked region) through
-an external command, or for executing one of several tools.
-.TP
-.B spell
-The menu of the integrated spell checker where the user can edit a misspelled word.
-.TP
-.B linter
-The linter menu, which allows jumping through the linting messages.
+The menu for inserting the output from an external command.
 .TP
 .B all
 A special name that encompasses all menus.
@@ -1112,33 +1055,24 @@ for \fB\%unbind\fR it means all menus where the specified \fIkey\fR exists.
 .RE
 
 .SH EXAMPLES
-To make \fBCtrl+Z\fR suspend nano:
+To make \fBCtrl+Z\fR suspend zu:
 .sp
 .RS
 .B bind ^Z suspend main
 .RE
 .sp
-To make \fBShift+Alt+C\fR copy the marked region to the system's clipboard:
-.sp
-.RS
-.B bind Sh\-M\-C """{execute}| xsel \-ib {enter}{undo}""" main
-.RE
-.sp
 
 .SH FILES
 .TP
-.I /etc/nanorc
+.I /etc/zurc
 System-wide configuration file.
 .TP
-.IR \[ti]/.nanorc " or " $XDG_CONFIG_HOME/nano/nanorc " or " \[ti]/.config/nano/nanorc
+.IR \[ti]/.zurc " or " $XDG_CONFIG_HOME/zu/zurc " or " \[ti]/.config/zu/zurc
 Per-user configuration file.
 .TP
-.I /usr/share/nano/*
+.I /usr/share/zu/*
 Syntax definitions for the syntax coloring of common file types
 (and for less common file types in the \fI\%extra/\fR subdirectory).
 
 .SH SEE ALSO
-.BR nano (1)
-.TP
-.I https://nano\-editor.org/cheatsheet.html
-An overview of the default key bindings.
+.BR zu (1)

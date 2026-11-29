@@ -21,13 +21,14 @@ revision.h: FORCE
 			echo "#define $(SOMETHING)" > $@
 FORCE:
 
-bin_PROGRAMS = 	nano
-nano_SOURCES = \
+bin_PROGRAMS = 	zu
+zu_SOURCES = \
 		definitions.h \
 		prototypes.h \
 		browser.c \
 		chars.c \
 		color.c \
+		crypto.c \
 		cut.c \
 		files.c \
 		global.c \
@@ -42,10 +43,10 @@ nano_SOURCES = \
 		utils.c \
 		winio.c
 
-nano_LDADD = $(top_builddir)/lib/libgnu.a @LIBINTL@ \
+zu_LDADD = $(top_builddir)/lib/libgnu.a @LIBINTL@ \
 		$(GETRANDOM_LIB) $(CLOCK_TIME_LIB) $(LIBTHREAD)
 
 install-exec-hook:
-	cd $(DESTDIR)$(bindir) && rm -f rnano && $(LN_S) nano rnano
+	cd $(DESTDIR)$(bindir) && rm -f rzu && $(LN_S) zu rzu
 uninstall-hook:
-	cd $(DESTDIR)$(bindir) && rm -f rnano
+	cd $(DESTDIR)$(bindir) && rm -f rzu

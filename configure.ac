@@ -16,7 +16,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see https://www.gnu.org/licenses/.
 
-AC_INIT([GNU nano], [9.3], [nano-devel@gnu.org], [nano])
+AC_INIT([zu], [0.1.0], [https://github.com/coignard/zu/issues], [zu], [https://coignard.org/zu])
 AC_CONFIG_SRCDIR([src/nano.c])
 AC_CANONICAL_HOST
 AM_INIT_AUTOMAKE([1.14])
@@ -60,7 +60,7 @@ AC_DEFINE_DIR([PKGDATADIR], [pkgdatadir], [Where data are placed to.])
 dnl Whether this is a git repository.
 
 AC_MSG_CHECKING([whether building from git])
-if test -f "$srcdir/roll-a-release.sh" ; then
+if test -f "$srcdir/autogen.sh" ; then
 	AC_MSG_RESULT([yes])
 	from_git=yes
 else
@@ -106,20 +106,20 @@ AC_ARG_ENABLE(color,
 AS_HELP_STRING([--disable-color], [Disable color and syntax highlighting]))
 if test "x$enable_tiny" = xyes; then
 	if test "x$enable_color" = xyes; then
-		if test "x$enable_nanorc" != xyes; then
+		if test "x$enable_zurc" != xyes; then
 			AC_MSG_ERROR([
-  ***  --enable-color needs --enable-nanorc to work])
+  ***  --enable-color needs --enable-zurc to work])
 		fi
 	else
 		enable_color=no
 	fi
 fi
-if test "x$enable_nanorc" = xno; then
+if test "x$enable_zurc" = xno; then
 	if test "x$enable_color" = xyes; then
 		AC_MSG_ERROR([
-  ***  --enable-color cannot work with --disable-nanorc])
+  ***  --enable-color cannot work with --disable-zurc])
 	else
-		# Disabling nanorc silently disables color support.
+		# Disabling zurc silently disables color support.
 		enable_color=no
 	fi
 fi
@@ -151,30 +151,6 @@ if test "x$enable_tiny" = xyes; then
 fi
 if test "x$enable_extra" != xno; then
 	AC_DEFINE(ENABLE_EXTRA, 1, [Define this to have an Easter egg.])
-fi
-
-AC_ARG_ENABLE(formatter,
-AS_HELP_STRING([--disable-formatter], [Disable the formatting tool]))
-if test "x$enable_tiny" = xyes; then
-	if test "x$enable_formatter" = xyes; then
-		if test "x$enable_color" != xyes; then
-			AC_MSG_ERROR([
-  ***  --enable-formatter needs both --enable-color and --enable-nanorc to work])
-		fi
-	else
-		enable_formatter=no
-	fi
-fi
-if test "x$enable_color" = xno; then
-	if test "x$enable_formatter" = xyes; then
-		AC_MSG_ERROR([
-  ***  --enable-formatter cannot work with --disable-color nor --disable-nanorc])
-	else
-		enable_formatter=no
-	fi
-fi
-if test "x$enable_formatter" != xno; then
-	AC_DEFINE(ENABLE_FORMATTER, 1, [Define this to have access to a formatter.])
 fi
 
 AC_ARG_ENABLE(help,
@@ -224,45 +200,6 @@ if test "x$enable_justify" != xno; then
 	AC_DEFINE(ENABLE_JUSTIFY, 1, [Define this to have the routines for justifying.])
 fi
 
-AC_ARG_ENABLE(libmagic,
-AS_HELP_STRING([--disable-libmagic], [Disable detection of file types via libmagic]))
-if test "x$enable_libmagic" = xyes; then
-	if test "x$enable_tiny" = xyes; then
-		if test "x$enable_color" != xyes; then
-			AC_MSG_ERROR([
-  ***  --enable-libmagic needs both --enable-color and --enable-nanorc to work])
-		fi
-	fi
-	if test "x$enable_color" = xno; then
-		AC_MSG_ERROR([
-  ***  --enable-libmagic cannot work with --disable-color nor --disable-nanorc])
-	fi
-fi
-
-AC_ARG_ENABLE(linter,
-AS_HELP_STRING([--disable-linter], [Disable the linting tool]))
-if test "x$enable_tiny" = xyes; then
-	if test "x$enable_linter" = xyes; then
-		if test "x$enable_color" != xyes; then
-			AC_MSG_ERROR([
-  ***  --enable-linter needs both --enable-color and --enable-nanorc to work])
-		fi
-	else
-		enable_linter=no
-	fi
-fi
-if test "x$enable_color" = xno; then
-	if test "x$enable_linter" = xyes; then
-		AC_MSG_ERROR([
-  ***  --enable-linter cannot work with --disable-color nor --disable-nanorc])
-	else
-		enable_linter=no
-	fi
-fi
-if test "x$enable_linter" != xno; then
-	AC_DEFINE(ENABLE_LINTER, 1, [Define this to have access to a linter.])
-fi
-
 AC_ARG_ENABLE(linenumbers,
 AS_HELP_STRING([--disable-linenumbers], [Disable line numbering]))
 if test "x$enable_tiny" = xyes; then
@@ -296,15 +233,15 @@ if test "x$enable_multibuffer" != xno; then
 	AC_DEFINE(ENABLE_MULTIBUFFER, 1, [Define this to enable multiple file buffers.])
 fi
 
-AC_ARG_ENABLE(nanorc,
-AS_HELP_STRING([--disable-nanorc], [Disable the use of .nanorc files]))
+AC_ARG_ENABLE(zurc,
+AS_HELP_STRING([--disable-zurc], [Disable the use of .zurc files]))
 if test "x$enable_tiny" = xyes; then
-	if test "x$enable_nanorc" != xyes; then
-		enable_nanorc=no
+	if test "x$enable_zurc" != xyes; then
+		enable_zurc=no
 	fi
 fi
-if test "x$enable_nanorc" != xno; then
-	AC_DEFINE(ENABLE_NANORC, 1, [Define this to enable the use of .nanorc files.])
+if test "x$enable_zurc" != xno; then
+	AC_DEFINE(ENABLE_NANORC, 1, [Define this to enable the use of .zurc files.])
 	nanorc_support=yes
 fi
 
@@ -317,17 +254,6 @@ if test "x$enable_tiny" = xyes; then
 fi
 if test "x$enable_operatingdir" != xno; then
 	AC_DEFINE(ENABLE_OPERATINGDIR, 1, [Define this to allow setting an operating directory (a chroot of sorts).])
-fi
-
-AC_ARG_ENABLE(speller,
-AS_HELP_STRING([--disable-speller], [Disable the spell-checking tool]))
-if test "x$enable_tiny" = xyes; then
-	if test "x$enable_speller" != xyes; then
-		enable_speller=no
-	fi
-fi
-if test "x$enable_speller" != xno; then
-	AC_DEFINE(ENABLE_SPELLER, 1, [Define this to have access to a spell checker.])
 fi
 
 AC_ARG_ENABLE(tabcomp,
@@ -378,9 +304,6 @@ AC_ARG_ENABLE(tiny,
 AS_HELP_STRING([--enable-tiny], [Disable features for the sake of size]))
 if test "x$enable_tiny" = xyes; then
 	AC_DEFINE(NANO_TINY, 1, [Define this to make the nano executable as small as possible.])
-	if test "x$enable_libmagic" != xyes; then
-		enable_libmagic=no
-	fi
 fi
 
 AM_CONDITIONAL(USE_COLOR, test x$color_support = xyes)
@@ -391,9 +314,9 @@ AC_ARG_ENABLE(utf8, AS_HELP_STRING([--enable-utf8], [Enable UTF-8 support]))
 AC_MSG_RESULT(${enable_utf8:-auto})
 
 AC_ARG_ENABLE(altrcname,
-AS_HELP_STRING([--enable-altrcname], [Specify an alternate rcfile name (default: .nanorc)]),
+AS_HELP_STRING([--enable-altrcname], [Specify an alternate rcfile name (default: .zurc)]),
 [if test x$enableval != no; then
-	AC_DEFINE_UNQUOTED(RCFILE_NAME, "$enableval", [Specify an alternate rcfile name (default: .nanorc).]) rcfilename=$enableval
+	AC_DEFINE_UNQUOTED(RCFILE_NAME, "$enableval", [Specify an alternate rcfile name (default: .zurc).]) rcfilename=$enableval
 fi])
 
 dnl Checks for functions.
@@ -488,6 +411,18 @@ LIBS="$LIBS $CURSES_LIB"
 
 AC_SUBST(CURSES_LIB)
 
+PKG_CHECK_MODULES([SODIUM], [libsodium])
+PKG_CHECK_MODULES([ARGON2], [libargon2])
+CPPFLAGS="$SODIUM_CFLAGS $ARGON2_CFLAGS $CPPFLAGS"
+LIBS="$LIBS $SODIUM_LIBS $ARGON2_LIBS"
+
+AC_CHECK_FUNCS([fopencookie])
+
+dnl On macOS, the keystrokes get shielded with EnableSecureEventInput().
+case "$host_os" in
+	darwin*) LIBS="$LIBS -framework Carbon" ;;
+esac
+
 if test "x$enable_utf8" != xno && \
 	test x$CURSES_LIB_WIDE = xyes && \
 	test x$ac_cv_func_iswalpha = xyes && \
@@ -565,13 +500,6 @@ int main(void)
   *** Can't check need for _XOPEN_SOURCE_EXTENDED when cross-compiling.]))
 fi
 
-AS_IF([test "x$enable_libmagic" != "xno"], [
-	AC_CHECK_HEADERS([magic.h])
-	AC_CHECK_LIB(magic, magic_open)
-	AC_CHECK_HEADERS([zlib.h])
-	AC_CHECK_LIB(z, inflate)
-])
-
 # Check for groff html support.
 AC_MSG_CHECKING([for HTML support in groff])
 groff -t -mandoc -Thtml </dev/null >/dev/null
@@ -590,7 +518,7 @@ AM_CONDITIONAL(GROFF_HTML, test x$groff_html_support = xyes)
 AC_CONFIG_FILES([
 Makefile
 doc/Makefile
-doc/sample.nanorc
+doc/sample.zurc
 lib/Makefile
 m4/Makefile
 po/Makefile.in

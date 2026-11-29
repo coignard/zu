@@ -206,7 +206,7 @@ bool have_statedir(void)
 	get_homedir();
 
 	if (homedir) {
-		statedir = concatenate(homedir, "/.nano/");
+		statedir = concatenate(homedir, "/.zu/");
 
 		if (stat(statedir, &dirinfo) == 0 && S_ISDIR(dirinfo.st_mode)) {
 			registername = concatenate(statedir, POSITION_HISTORY);
@@ -221,9 +221,9 @@ bool have_statedir(void)
 		return FALSE;
 
 	if (xdgdatadir)
-		statedir = concatenate(xdgdatadir, "/nano/");
+		statedir = concatenate(xdgdatadir, "/zu/");
 	else
-		statedir = concatenate(homedir, "/.local/share/nano/");
+		statedir = concatenate(homedir, "/.local/share/zu/");
 
 	if (stat(statedir, &dirinfo) < 0) {
 		if (xdgdatadir == NULL) {
@@ -237,14 +237,14 @@ bool have_statedir(void)
 		if (mkdir(statedir, S_IRWXU) < 0) {
 			jot_error(N_("Unable to create directory %s: %s\n"
 								"It is required for saving/loading "
-								"search history or cursor positions.\n"),
+								"cursor positions.\n"),
 								statedir, strerror(errno));
 			return FALSE;
 		}
 	} else if (!S_ISDIR(dirinfo.st_mode)) {
 		jot_error(N_("Path %s is not a directory and needs to be.\n"
-								"Nano will be unable to load or save "
-								"search history or cursor positions.\n"),
+								"Zu will be unable to load or save "
+								"cursor positions.\n"),
 								statedir);
 		return FALSE;
 	}

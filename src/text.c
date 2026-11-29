@@ -668,7 +668,7 @@ void do_undo(void)
 #endif
 
 	/* When at the point where the buffer was last saved, unset "Modified". */
-	if (openfile->current_undo == openfile->last_saved) {
+	if (openfile->current_undo == openfile->last_saved && !openfile->key_changed) {
 		openfile->modified = FALSE;
 		titlebar(NULL);
 	} else
@@ -837,7 +837,7 @@ void do_redo(void)
 #endif
 
 	/* When at the point where the buffer was last saved, unset "Modified". */
-	if (openfile->current_undo == openfile->last_saved) {
+	if (openfile->current_undo == openfile->last_saved && !openfile->key_changed) {
 		openfile->modified = FALSE;
 		titlebar(NULL);
 	} else if (!suppress_modification)

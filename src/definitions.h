@@ -23,6 +23,13 @@
 #include <config.h>
 #endif
 
+#if defined(ENABLE_SPELLER) || defined(ENABLE_FORMATTER)
+#error "The speller and the formatter would write the plaintext to a temporary file."
+#endif
+#if defined(ENABLE_LINTER) || defined(HAVE_LIBMAGIC)
+#error "The linter and libmagic would look at the file on disk, which is ciphertext."
+#endif
+
 #ifdef NEED_XOPEN_SOURCE_EXTENDED
 #ifndef _XOPEN_SOURCE_EXTENDED
 #define _XOPEN_SOURCE_EXTENDED  1
@@ -218,6 +225,12 @@
 #define START_OF_PASTE  0x4B5
 #define END_OF_PASTE    0x4BE
 
+#ifdef __APPLE__
+/* Custom keycodes for when the terminal gets or loses the focus. */
+#define FOCUS_IN   0x4B8
+#define FOCUS_OUT  0x4B9
+#endif
+
 /* Special keycodes for when a string bind has been partially implanted
  * or has an unpaired opening brace, or when a function in a string bind
  * needs execution or a specified function name is invalid. */
@@ -239,6 +252,18 @@
 
 /* A special keycode for plugging into the input stream after a suspension. */
 #define KEY_FRESH  0x4FE
+
+/* The header of an encrypted file: magic byte, format version, three parameters
+ * of Argon2id (four bytes each), salt, and nonce. */
+#define HEADER_SIZE  (1 + 1 + 3 * 4 + 16 + 24)
+
+/* The bounds of the memory (in MiB) and of the passes of Argon2id in the file
+ * format.  The lower ones are the defaults, recommended by RFC 9106, section 4;
+ * the upper ones keep a file from demanding endless memory or time. */
+#define LEAST_MEMORY  64
+#define MOST_MEMORY   4096
+#define LEAST_PASSES  3
+#define MOST_PASSES   100
 
 #ifndef NANO_TINY
 /* Some extra flags for the undo function. */
@@ -267,6 +292,7 @@
 #define MYESNO        (1<<13)
 #define MLINTER       (1<<14)
 #define MFINDINHELP   (1<<15)
+#define MPASSWORD     (1<<16)
 /* This is an abbreviation for all menus except Help and Browser and YesNo. */
 #define MMOST  (MMAIN|MWHEREIS|MREPLACE|MREPLACEWITH|MGOTOLINE|MWRITEFILE|MINSERTFILE|\
                 MEXECUTE|MWHEREISFILE|MGOTODIR|MFINDINHELP|MSPELL|MLINTER)
@@ -286,7 +312,7 @@ typedef enum {
 } message_type;
 
 typedef enum {
-	OVERWRITE, APPEND, PREPEND, SPECIAL
+	OVERWRITE, SPECIAL
 } writing_type;
 
 typedef enum {
@@ -590,11 +616,17 @@ typedef struct openfilestruct {
 		/* The current (i.e. next) level of undo. */
 	undostruct *last_saved;
 		/* The undo item at which the file was last saved. */
+	bool key_changed;
+		/* Whether the key changed since the file was last saved. */
 	undo_type last_action;
 		/* The type of the last action the user performed. */
 #endif
 	bool modified;
 		/* Whether the file has been modified. */
+	unsigned char *key;
+		/* The key for encrypting the file, or NULL in view mode. */
+	unsigned char header[HEADER_SIZE];
+		/* The header that belongs with the key. */
 #ifdef ENABLE_COLOR
 	syntaxtype *syntax;
 		/* The syntax that applies to this file, if any. */

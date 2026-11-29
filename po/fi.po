@@ -11,8 +11,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: nano 9.3-pre1\n"
-"Report-Msgid-Bugs-To: nano-devel@gnu.org\n"
-"POT-Creation-Date: 2026-10-21 08:38+0200\n"
+"Report-Msgid-Bugs-To: https://github.com/coignard/zu/issues\n"
+"POT-Creation-Date: 2026-11-27 13:43+0000\n"
 "PO-Revision-Date: 2026-10-18 18:32+0300\n"
 "Last-Translator: Lauri Nurmi <lanurmi@iki.fi>\n"
 "Language-Team: Finnish <translation-team-fi@lists.sourceforge.net>\n"
@@ -58,10 +58,10 @@ msgstr "Hae"
 msgid " [Backwards]"
 msgstr " [Taaksepäin]"
 
-#: src/browser.c:322 src/browser.c:563 src/files.c:1120 src/files.c:1213
-#: src/files.c:2101 src/nano.c:321 src/search.c:113 src/search.c:292
-#: src/search.c:726 src/search.c:793 src/text.c:2640 src/text.c:2841
-#: src/winio.c:98
+#: src/browser.c:322 src/browser.c:563 src/files.c:1075 src/files.c:1165
+#: src/files.c:1773 src/files.c:2106 src/nano.c:334 src/search.c:113
+#: src/search.c:292 src/search.c:726 src/search.c:793 src/text.c:2640
+#: src/text.c:2841 src/winio.c:122
 msgid "Cancelled"
 msgstr "Peruttu"
 
@@ -94,9 +94,9 @@ msgstr "Hakemiston %s ulkopuolelle ei voi siirtyä"
 msgid "Can't move up a directory"
 msgstr "Ylähakemistoon siirtyminen epäonnistui"
 
-#: src/browser.c:616 src/files.c:877 src/files.c:883 src/files.c:1767
-#: src/files.c:1779 src/history.c:264 src/history.c:292 src/history.c:399
-#: src/history.c:453 src/rcfile.c:916 src/rcfile.c:1701
+#: src/browser.c:616 src/files.c:939 src/files.c:945 src/history.c:264
+#: src/history.c:292 src/history.c:399 src/history.c:453 src/rcfile.c:912
+#: src/rcfile.c:1710
 #, c-format
 msgid "Error reading %s: %s"
 msgstr "Virhe luettaessa tiedostoa %s: %s"
@@ -105,7 +105,7 @@ msgstr "Virhe luettaessa tiedostoa %s: %s"
 msgid "Paste is ignored"
 msgstr "Liittäminen jätetään huomiotta"
 
-#: src/browser.c:691 src/files.c:359
+#: src/browser.c:691 src/files.c:362
 msgid "The working directory has disappeared"
 msgstr "Työhakemisto on kadonnut"
 
@@ -124,6 +124,11 @@ msgstr "magic_load() epäonnistui: %s"
 msgid "magic_file(%s) failed: %s"
 msgstr "magic_file(%s) epäonnistui: %s"
 
+#: src/crypto.c:290 src/crypto.c:306 src/prompt.c:415 src/utils.c:288
+#: src/utils.c:299
+msgid "Zu is out of memory!\n"
+msgstr "Zu:lta loppui muisti!\n"
+
 #: src/cut.c:173 src/cut.c:237 src/cut.c:571
 msgid "Nothing was cut"
 msgstr "Mitään ei leikattu"
@@ -136,733 +141,719 @@ msgstr "Mitään ei kopioitu"
 msgid "Cutbuffer is empty"
 msgstr "Leikepuskuri on tyhjä"
 
-#: src/files.c:134
+#: src/files.c:137
 #, c-format
 msgid "Error deleting lock file %s: %s"
 msgstr "Virhe poistettaessa lukkotiedostoa %s: %s"
 
 #. TRANSLATORS: Keep the next seven messages at most 76 characters.
-#: src/files.c:162
+#: src/files.c:165
 msgid "Couldn't determine my identity for lock file"
 msgstr "Oman identiteetin määrittäminen lukkotiedostolle epäonnistui"
 
-#: src/files.c:167
+#: src/files.c:170
 #, c-format
 msgid "Couldn't determine hostname: %s"
 msgstr "Konenimen määrittäminen epäonnistui: %s"
 
-#: src/files.c:183 src/files.c:225
+#: src/files.c:186 src/files.c:228
 #, c-format
 msgid "Error writing lock file %s: %s"
 msgstr "Virhe kirjoitettaessa lukkotiedostoa %s: %s"
 
-#: src/files.c:251
+#: src/files.c:254
 msgid "Someone else is also editing this file"
 msgstr "Joku muu muokkaa myös tätä tiedostoa"
 
-#: src/files.c:260
+#: src/files.c:263
 #, c-format
 msgid "Error opening lock file %s: %s"
 msgstr "Virhe avattaessa lukkotiedostoa %s: %s"
 
-#: src/files.c:274
+#: src/files.c:277
 #, c-format
 msgid "Bad lock file is ignored: %s"
 msgstr "Viallinen lukkotiedosto jätetään huomiotta: %s"
 
 #. TRANSLATORS: The second %s is the name of the user, the third that of the editor.
-#: src/files.c:295
+#: src/files.c:298
 #, c-format
 msgid "File %s is being edited by %s (with %s, PID %s); open anyway?"
 msgstr "Tiedostoa %s muokkaa juuri %s (editori %s, PID %s); avataanko silti?"
 
 #. TRANSLATORS: Keep the next ten messages at most 76 characters.
-#: src/files.c:363
+#: src/files.c:366
 #, c-format
 msgid "Directory '%s' does not exist"
 msgstr "Hakemistoa ”%s” ei ole olemassa"
 
-#: src/files.c:365
+#: src/files.c:368
 #, c-format
 msgid "Path '%s': %s"
 msgstr "Polku ”%s”: %s"
 
-#: src/files.c:367
+#: src/files.c:370
 #, c-format
 msgid "Path '%s' is not a directory"
 msgstr "”%s” ei ole hakemisto"
 
-#: src/files.c:369
+#: src/files.c:372
 #, c-format
 msgid "Path '%s' is not accessible"
 msgstr "Polku ”%s” ei ole käytettävissä"
 
-#: src/files.c:372
+#: src/files.c:375
 #, c-format
 msgid "Directory '%s' is not writable"
 msgstr "Hakemistoon ”%s” ei voi kirjoittaa"
 
-#: src/files.c:399
+#: src/files.c:402
 #, c-format
 msgid "Can't read file from outside of %s"
 msgstr "Tiedoston lukeminen hakemiston %s ulkopuolelta epäonnistui"
 
-#: src/files.c:409 src/rcfile.c:892
+#: src/files.c:412 src/rcfile.c:888
 #, c-format
 msgid "'%s' is a directory"
 msgstr "”%s” on hakemisto"
 
-#: src/files.c:414 src/rcfile.c:893
+#: src/files.c:417 src/rcfile.c:889
 #, c-format
 msgid "'%s' is a device file"
 msgstr "”%s” on laitetiedosto"
 
-#: src/files.c:420
+#: src/files.c:423
 #, c-format
 msgid "'%s' is a FIFO"
 msgstr "”%s” on FIFO"
 
-#: src/files.c:426
+#: src/files.c:429
 #, c-format
 msgid "'%s' is meant to be read-only"
 msgstr "tiedoston ”%s” on tarkoitus olla vain luettava"
 
-#: src/files.c:429
+#: src/files.c:432
 #, c-format
 msgid "'%s' is an invalid filename"
 msgstr "”%s” on virheellinen tiedostonimi"
 
 #. TRANSLATORS: First %s is file name, second %s is file format.
-#: src/files.c:541
+#: src/files.c:544
 #, c-format
 msgid "%s -- %zu line (%s)"
 msgid_plural "%s -- %zu lines (%s)"
 msgstr[0] "%s --%zu rivi (%s)"
 msgstr[1] "%s -- %zu riviä (%s)"
 
-#: src/files.c:543 src/files.c:548 src/global.c:1147 src/winio.c:2056
+#: src/files.c:546 src/files.c:551 src/global.c:1156 src/winio.c:2112
 msgid "New Buffer"
 msgstr "Uusi puskuri"
 
-#: src/files.c:543 src/winio.c:2203
+#: src/files.c:546 src/winio.c:2259
 msgid "DOS"
 msgstr "DOS"
 
-#: src/files.c:546
+#: src/files.c:549
 #, c-format
 msgid "%s -- %zu line"
 msgid_plural "%s -- %zu lines"
 msgstr[0] "%s --%zu rivi"
 msgstr[1] "%s -- %zu riviä"
 
-#: src/files.c:556
+#: src/files.c:559
 msgid "No more open file buffers"
 msgstr "Ei enempää avoimia tiedostopuskureita"
 
-#: src/files.c:770 src/files.c:875 src/files.c:1817
+#: src/files.c:774 src/files.c:937 src/files.c:1817
 msgid "Interrupted"
 msgstr "Keskeytetty"
 
-#: src/files.c:795
+#: src/files.c:799
 #, c-format
 msgid "File '%s' is unwritable"
 msgstr "Tiedostoon ”%s” ei voi kirjoittaa"
 
 #. TRANSLATORS: Keep the next two messages at most 78 characters.
-#: src/files.c:801
+#: src/files.c:805
 #, c-format
 msgid "Read %zu line (converted from DOS format)"
 msgid_plural "Read %zu lines (converted from DOS format)"
 msgstr[0] "Luettu %zu rivi (muunnettu DOS-muodosta)"
 msgstr[1] "Luettu %zu riviä (muunnettu DOS-muodosta)"
 
-#: src/files.c:805
+#: src/files.c:809
 #, c-format
 msgid "Read %zu line"
 msgid_plural "Read %zu lines"
 msgstr[0] "Luettu %zu rivi"
 msgstr[1] "Luettu %zu riviä"
 
-#: src/files.c:849
+#: src/files.c:861
+#, c-format
+msgid "Password for %s"
+msgstr ""
+
+#: src/files.c:874
+msgid "Wrong password"
+msgstr ""
+
+#: src/files.c:911
 msgid "New File"
 msgstr "Uusi tiedosto"
 
-#: src/files.c:852
+#: src/files.c:914
 #, c-format
 msgid "File \"%s\" not found"
 msgstr "Tiedostoa ”%s” ei löytynyt"
 
-#: src/files.c:859
+#: src/files.c:921
 msgid "Reading from FIFO..."
 msgstr "Luetaan FIFOa..."
 
-#: src/files.c:887
+#: src/files.c:949
 msgid "Reading..."
 msgstr "Luetaan..."
 
-#: src/files.c:994 src/text.c:2365 src/text.c:2648
+#: src/files.c:1017 src/text.c:2365 src/text.c:2648
 #, c-format
 msgid "Could not create pipe: %s"
 msgstr "Putken luominen epäonnistui: %s"
 
-#: src/files.c:1035 src/files.c:1079 src/text.c:2179 src/text.c:2445
-#: src/text.c:2683
+#: src/files.c:1048 src/text.c:2179 src/text.c:2445 src/text.c:2683
 #, c-format
 msgid "Could not fork: %s"
 msgstr "Haarauttaminen epäonnistui: %s"
 
-#: src/files.c:1040
+#: src/files.c:1053
 msgid "Executing..."
 msgstr "Suoritetaan..."
 
-#. TRANSLATORS: This one goes with Undid/Redid messages.
-#: src/files.c:1060 src/files.c:1110
-msgid "filtering"
-msgstr "suodatus"
-
-#: src/files.c:1103
+#: src/files.c:1066
 #, c-format
 msgid "Failed to open pipe: %s"
 msgstr "Putken avaaminen epäonnistui: %s"
 
-#: src/files.c:1121
+#: src/files.c:1076
 #, c-format
 msgid "Error: %s"
 msgstr "Virhe: %s"
 
-#: src/files.c:1126
-msgid "Piping failed"
-msgstr "Putkitus epäonnistui"
-
 #. TRANSLATORS: The next six messages are prompts.
-#: src/files.c:1175
+#: src/files.c:1127
 msgid "Command to execute in new buffer"
 msgstr "Uudessa puskurissa suoritettava komento"
 
-#: src/files.c:1178
+#: src/files.c:1130
 msgid "Command to execute"
 msgstr "Suoritettava komento"
 
 #  Toisaalla on "Tiedoston lisääminen hakemiston %s ulkopuolelta epäonnistui",
 #  joten täälläkin on "hakemistosta" eikä "hakemistossa".
-#: src/files.c:1186
+#: src/files.c:1138
 #, c-format
 msgid "File to read unconverted into new buffer [from %s]"
 msgstr "Muuntamattomana uuteen puskuriin luettava tiedosto [hakemistosta %s]"
 
 #  Toisaalla on "Tiedoston lisääminen hakemiston %s ulkopuolelta epäonnistui",
 #  joten täälläkin on "hakemistosta" eikä "hakemistossa".
-#: src/files.c:1189
+#: src/files.c:1141
 #, c-format
 msgid "File to read into new buffer [from %s]"
 msgstr "Uuteen puskuriin luettava tiedosto [hakemistosta %s]"
 
-#: src/files.c:1194
+#: src/files.c:1146
 #, c-format
 msgid "File to insert unconverted [from %s]"
 msgstr "Muuntamattomana lisättävä tiedosto [hakemistosta %s]"
 
-#: src/files.c:1197
+#: src/files.c:1149
 #, c-format
 msgid "File to insert [from %s]"
 msgstr "Lisättävä tiedosto [hakemistosta %s]"
 
-#: src/files.c:1469
+#: src/files.c:1217
+msgid "Piping is disabled"
+msgstr ""
+
+#: src/files.c:1421
 #, c-format
 msgid "Invalid operating directory: %s\n"
 msgstr "Virheellinen toimintahakemisto: %s\n"
 
-#: src/files.c:1512
+#: src/files.c:1464
 #, c-format
 msgid "Invalid backup directory: %s\n"
 msgstr "Virheellinen varmuuskopiohakemisto: %s\n"
 
-#: src/files.c:1563
+#: src/files.c:1515
 msgid "Making backup..."
 msgstr "Tehdään varmuuskopio..."
 
-#: src/files.c:1595
+#: src/files.c:1547
 msgid "Too many existing backup files"
 msgstr "Liikaa olemassa olevia varmuuskopiotiedostoja"
 
-#: src/files.c:1643
+#: src/files.c:1595
 msgid "Cannot read original file"
 msgstr "Alkuperäistä tiedostoa ei voi lukea"
 
-#: src/files.c:1677
+#: src/files.c:1629
 msgid "Cannot make regular backup"
 msgstr "Tavallista varmuuskopiota ei voi tehdä"
 
-#: src/files.c:1678
+#: src/files.c:1630
 msgid "Trying again in your home directory"
 msgstr "Yritetään uudelleen kotihakemistossasi"
 
-#: src/files.c:1690
+#: src/files.c:1642
 msgid "Cannot make backup"
 msgstr "Varmuuskopiota ei voi tehdä"
 
 #. TRANSLATORS: Try to keep this message at most 76 characters.
-#: src/files.c:1701
+#: src/files.c:1653
 msgid "Cannot make backup; continue and save actual file? "
 msgstr "Varmuuskopiota ei voi tehdä; tallennetaanko varsinainen tiedosto? "
 
 #. TRANSLATORS: The %s is the reason of failure.
-#: src/files.c:1706
+#: src/files.c:1658
 #, c-format
 msgid "Cannot make backup: %s"
 msgstr "Varmuuskopiota ei voi tehdä: %s"
 
-#: src/files.c:1741
+#: src/files.c:1684
+msgid "New password"
+msgstr ""
+
+#: src/files.c:1685
+msgid "Repeat password"
+msgstr ""
+
+#: src/files.c:1695
+msgid "Passwords differ"
+msgstr ""
+
+#: src/files.c:1768
 #, c-format
 msgid "Can't write outside of %s"
 msgstr "Hakemiston %s ulkopuolelle ei voi kirjoittaa"
 
-#: src/files.c:1760 src/files.c:1819 src/files.c:1830 src/files.c:1851
-#: src/files.c:1871 src/files.c:1894 src/files.c:1905 src/files.c:1912
-#: src/history.c:331 src/history.c:342 src/history.c:345 src/history.c:470
-#: src/history.c:484 src/history.c:498 src/history.c:504
+#: src/files.c:1788
+msgid "Writing to FIFO..."
+msgstr "Kirjoitetaan FIFOon..."
+
+#: src/files.c:1819 src/files.c:1838 src/files.c:1847 src/files.c:1870
+#: src/files.c:1890 src/files.c:1900 src/history.c:331 src/history.c:342
+#: src/history.c:345 src/history.c:470 src/history.c:484 src/history.c:498
+#: src/history.c:504
 #, c-format
 msgid "Error writing %s: %s"
 msgstr "Virhe kirjoitettaessa tiedostoa %s: %s"
 
-#: src/files.c:1783 src/text.c:2570 src/text.c:2983
-#, c-format
-msgid "Error writing temp file: %s"
-msgstr "Virhe kirjoitettaessa tilapäistiedostoa: %s"
-
-#: src/files.c:1790
-msgid "Writing to FIFO..."
-msgstr "Kirjoitetaan FIFOon..."
-
-#: src/files.c:1837
+#: src/files.c:1856
 msgid "Writing..."
 msgstr "Kirjoitetaan..."
 
-#: src/files.c:1890
+#. TRANSLATORS: The %s is the name of a file with the full text.
+#: src/files.c:1909
 #, c-format
-msgid "Error reading temp file: %s"
-msgstr "Virhe luettaessa tilapäistiedostoa: %s"
+msgid "File on disk is damaged; its text is in %s"
+msgstr ""
 
 #. TRANSLATORS: This warns for data loss when the disk is full.
-#: src/files.c:1919
+#: src/files.c:1912
 msgid "File on disk has been truncated!"
 msgstr "Levyllä oleva tiedosto on typistynyt!"
 
 #. TRANSLATORS: This is a suggestion to the user,
 #. * where "resume" means resuming from suspension.
 #. * Try to keep this at most 76 characters.
-#: src/files.c:1924
+#: src/files.c:1919
 msgid "Maybe ^T^Z, make room on disk, resume, then ^S^X"
 msgstr "Ehkä ^T^Z, tee tilaa levylle, palaa, sitten ^S^X"
 
-#: src/files.c:1984
+#: src/files.c:1988
 #, c-format
 msgid "Wrote %zu line"
 msgid_plural "Wrote %zu lines"
 msgstr[0] "Kirjoitettu %zu rivi"
 msgstr[1] "Kirjoitettu %zu riviä"
 
-#: src/files.c:2066
+#: src/files.c:2076
 msgid " [DOS Format]"
 msgstr " [DOS-muoto]"
 
-#: src/files.c:2067
+#: src/files.c:2077
 msgid " [Backup]"
 msgstr " [Varmuuskopio]"
 
-#. TRANSLATORS: The next six strings are prompts.
-#: src/files.c:2074
-msgid "Prepend Selection to File"
-msgstr "Lisää valinta tiedoston alkuun"
-
-#: src/files.c:2075
-msgid "Append Selection to File"
-msgstr "Lisää valinta tiedoston loppuun"
-
-#: src/files.c:2076
+#. TRANSLATORS: The next two strings are prompts.
+#: src/files.c:2084
 msgid "Write Selection to File"
 msgstr "Kirjoita valinta tiedostoon"
 
-#. TRANSLATORS: Next three prompts are analogous to the above three.
-#: src/files.c:2079
-msgid "Prepend to File"
-msgstr "Lisää tiedoston alkuun"
-
-#: src/files.c:2079
-msgid "Append to File"
-msgstr "Lisää tiedoston loppuun"
-
-#: src/files.c:2082
+#: src/files.c:2087
 msgid "Write to File"
 msgstr "Kirjoita tiedostoon"
 
 #. TRANSLATORS: Concisely say the screen is too small.
-#: src/files.c:2159 src/nano.c:1087 src/nano.c:1096
+#: src/files.c:2162 src/nano.c:1103 src/nano.c:1112
 msgid "Too tiny"
 msgstr "Liian pieni"
 
 #. TRANSLATORS: Restricted mode forbids overwriting.
-#: src/files.c:2191
+#: src/files.c:2194
 msgid "File exists -- cannot overwrite"
 msgstr "Tiedosto on olemassa – ei voi korvata"
 
-#: src/files.c:2200
+#: src/files.c:2203
 msgid "Save file under DIFFERENT NAME? "
 msgstr "Tallennetaanko tiedosto ERI NIMELLÄ? "
 
-#: src/files.c:2207
+#: src/files.c:2210
 #, c-format
 msgid "File \"%s\" exists; OVERWRITE? "
 msgstr "Tiedosto ”%s” on olemassa, KORVATAANKO? "
 
-#: src/files.c:2231
+#: src/files.c:2234
 msgid "File on disk has changed"
 msgstr "Levyllä oleva tiedosto on muuttunut"
 
 #. TRANSLATORS: Try to keep this at most 76 characters.
-#: src/files.c:2234
+#: src/files.c:2237
 msgid "File was modified since you opened it; continue saving? "
 msgstr "Muu ohjelma on muuttanut tiedostoa, jatketaanko tallentamista? "
 
-#: src/files.c:2609
+#: src/files.c:2612
 msgid "(more)"
 msgstr "(jatkuu)"
 
 #. TRANSLATORS: Try to keep the next two strings at most 10 characters.
-#: src/global.c:585
+#: src/global.c:588
 msgid "Exit"
 msgstr "Lopeta"
 
-#: src/global.c:586
+#: src/global.c:589
 msgid "Close"
 msgstr "Sulje"
 
 #. TRANSLATORS: The next long series of strings are shortcut descriptions;
 #. * they are best kept shorter than 56 characters, but may be longer.
-#: src/global.c:594
+#: src/global.c:597
 msgid "Cancel the current function"
 msgstr "Peru nykyinen toiminto"
 
-#: src/global.c:595
+#: src/global.c:598
 msgid "Display this help text"
 msgstr "Näytä tämä ohjeteksti"
 
-#: src/global.c:596
-msgid "Close the current buffer / Exit from nano"
-msgstr "Sulje nykyinen puskuri / Poistu nanosta"
+#: src/global.c:599
+msgid "Close the current buffer / Exit from zu"
+msgstr "Sulje nykyinen puskuri / Poistu zu:sta"
 
-#: src/global.c:598
+#: src/global.c:601
 msgid "Write the current buffer (or the marked region) to disk"
 msgstr "Kirjoita nykyinen puskuri (tai merkitty alue) levylle"
 
-#: src/global.c:600
+#: src/global.c:603
 msgid "Insert another file into current buffer (or into new buffer)"
 msgstr "Lisää toinen tiedosto nykyiseen (tai uuteen) puskuriin"
 
-#: src/global.c:602
+#: src/global.c:605
 msgid "Search forward for a string or a regular expression"
 msgstr "Etsi eteenpäin merkkijonoa tai säännöllistä lauseketta"
 
-#: src/global.c:604
+#: src/global.c:607
 msgid "Search backward for a string or a regular expression"
 msgstr "Etsi taaksepäin merkkijonoa tai säännöllistä lauseketta"
 
-#: src/global.c:606
+#: src/global.c:609
 msgid "Cut current line (or marked region) and store it in cutbuffer"
 msgstr ""
 "Leikkaa nykyinen rivi (tai merkitty alue) ja varastoi se leikepuskuriin"
 
-#: src/global.c:608
+#: src/global.c:611
 msgid "Copy current line (or marked region) and store it in cutbuffer"
 msgstr "Kopioi nykyinen rivi (tai merkitty alue) ja varastoi se leikepuskuriin"
 
-#: src/global.c:610
+#: src/global.c:613
 msgid "Paste the contents of cutbuffer at current cursor position"
 msgstr "Liitä leikepuskurin sisältö nykyiseen kohdistimen sijaintiin"
 
-#: src/global.c:611
+#: src/global.c:614
 msgid "Display the position of the cursor"
 msgstr "Näytä kohdistimen sijainti"
 
-#: src/global.c:613
+#: src/global.c:616
 msgid "Invoke the spell checker, if available"
 msgstr "Käynnistä oikoluku, jos saatavilla"
 
-#: src/global.c:615
+#: src/global.c:618
 msgid "Replace a string or a regular expression"
 msgstr "Korvaa merkkijono tai säännöllinen lauseke"
 
-#: src/global.c:616
+#: src/global.c:619
 msgid "Go to line and column number"
 msgstr "Siirry annetulle riville ja sarakkeeseen"
 
-#: src/global.c:618
+#: src/global.c:621
 msgid "Go to the matching bracket"
 msgstr "Siirry vastaavalle sulkeelle"
 
-#: src/global.c:619
+#: src/global.c:622
 msgid "Mark text starting from the cursor position"
 msgstr "Merkitse tekstiä kohdistimesta alkaen"
 
-#: src/global.c:620
+#: src/global.c:623
 msgid "Throw away the current line (or marked region)"
 msgstr "Poista nykyinen rivi (tai merkitty alue)"
 
-#: src/global.c:621
+#: src/global.c:624
 msgid "Indent the current line (or marked lines)"
 msgstr "Sisennä nykyinen rivi (tai merkityt rivit)"
 
-#: src/global.c:622
+#: src/global.c:625
 msgid "Unindent the current line (or marked lines)"
 msgstr "Epäsisennä nykyinen rivi (tai merkityt rivit)"
 
-#: src/global.c:623
+#: src/global.c:626
 msgid "Undo the last operation"
 msgstr "Peru viimeisin toimenpide"
 
-#: src/global.c:624
+#: src/global.c:627
 msgid "Redo the last undone operation"
 msgstr "Tee uudelleen viimeksi peruttu toimenpide"
 
-#: src/global.c:626
+#: src/global.c:629
 msgid "Go back one character"
 msgstr "Siirry yksi merkki taaksepäin"
 
-#: src/global.c:627
+#: src/global.c:630
 msgid "Go forward one character"
 msgstr "Siirry yksi merkki eteenpäin"
 
-#: src/global.c:628
+#: src/global.c:631
 msgid "Go back one word"
 msgstr "Siirry yksi sana taaksepäin"
 
-#: src/global.c:629
+#: src/global.c:632
 msgid "Go forward one word"
 msgstr "Siirry yksi sana eteenpäin"
 
-#: src/global.c:630
+#: src/global.c:633
 msgid "Go to previous line"
 msgstr "Siirry edelliselle riville"
 
-#: src/global.c:631
+#: src/global.c:634
 msgid "Go to next line"
 msgstr "Siirry seuraavalle riville"
 
-#: src/global.c:632
+#: src/global.c:635
 msgid "Go to beginning of current line"
 msgstr "Siirry nykyisen rivin alkuun"
 
-#: src/global.c:633
+#: src/global.c:636
 msgid "Go to end of current line"
 msgstr "Siirry nykyisen rivin loppuun"
 
-#: src/global.c:634
+#: src/global.c:637
 msgid "Go to previous block of text"
 msgstr "Siirry edelliseen tekstilohkoon"
 
-#: src/global.c:635
+#: src/global.c:638
 msgid "Go to next block of text"
 msgstr "Siirry seuraavaan tekstilohkoon"
 
-#: src/global.c:638
+#: src/global.c:641
 msgid "Go to beginning of paragraph; then of previous paragraph"
 msgstr "Siirry kappaleen alkuun; sitten seuraavan kappaleen"
 
-#: src/global.c:640
+#: src/global.c:643
 msgid "Go just beyond end of paragraph; then of next paragraph"
 msgstr "Siirry aivan kappaleen lopun perään; sitten seuraavan kappaleen"
 
-#: src/global.c:643
+#: src/global.c:646
 msgid "Go to first row in the viewport"
 msgstr "Siirry näkymän ensimmäiselle riville"
 
-#: src/global.c:644
+#: src/global.c:647
 msgid "Go to last row in the viewport"
 msgstr "Siirry näkymän viimeiselle riville"
 
-#: src/global.c:645
+#: src/global.c:648
 msgid "Center the line where the cursor is"
 msgstr "Keskitä kohdistimen kohdalla oleva rivi"
 
-#: src/global.c:646
+#: src/global.c:649
 msgid "Push the cursor line to the center, then top, then bottom"
 msgstr "Työnnä kohdistimen rivi keskelle, sitten ylös, sitten alas"
 
-#: src/global.c:648
+#: src/global.c:651
 msgid "Go one screenful up"
 msgstr "Siirry ruutu ylöspäin"
 
-#: src/global.c:649
+#: src/global.c:652
 msgid "Go one screenful down"
 msgstr "Siirry ruutu alaspäin"
 
-#: src/global.c:650
+#: src/global.c:653
 msgid "Go to the first line of the file"
 msgstr "Siirry tiedoston ensimmäiselle riville"
 
-#: src/global.c:651
+#: src/global.c:654
 msgid "Go to the last line of the file"
 msgstr "Siirry tiedoston viimeiselle riville"
 
-#: src/global.c:653
+#: src/global.c:656
 msgid "Scroll the viewport a tabsize to the left"
 msgstr "Vieritä näkymää yksi sarkainkoko vasemmalle"
 
-#: src/global.c:654
+#: src/global.c:657
 msgid "Scroll the viewport a tabsize to the right"
 msgstr "Vieritä näkymää yksi sarkainkoko oikealle"
 
-#: src/global.c:658
+#: src/global.c:661
 msgid "Scroll up one line without moving the cursor textually"
 msgstr "Vieritä rivi ylöspäin siirtämättä kohdistinta tekstissä"
 
-#: src/global.c:660
+#: src/global.c:663
 msgid "Scroll down one line without moving the cursor textually"
 msgstr "Vieritä rivi alaspäin siirtämättä kohdistinta tekstissä"
 
-#: src/global.c:663
+#: src/global.c:666
 msgid "Switch to the previous file buffer"
 msgstr "Vaihda edelliseen tiedostopuskuriin"
 
-#: src/global.c:664
+#: src/global.c:667
 msgid "Switch to the next file buffer"
 msgstr "Vaihda seuraavaan tiedostopuskuriin"
 
-#: src/global.c:666
+#: src/global.c:669
 msgid "Insert the next keystroke verbatim"
 msgstr "Lisää seuraava näppäily sellaisenaan"
 
-#: src/global.c:667
+#: src/global.c:670
 msgid "Insert a tab at the cursor position (or indent marked lines)"
 msgstr "Lisää sarkain kohdistimen kohdalle (tai sisennä merkityt rivit)"
 
-#: src/global.c:668
+#: src/global.c:671
 msgid "Insert a newline at the cursor position"
 msgstr "Lisää rivinvaihto kohdistimen kohdalle"
 
-#: src/global.c:669
+#: src/global.c:672
 msgid "Delete the character under the cursor"
 msgstr "Poista kohdistimen kohdalla oleva merkki"
 
-#: src/global.c:671
+#: src/global.c:674
 msgid "Delete the character to the left of the cursor"
 msgstr "Poista merkki kohdistimen vasemmalta puolelta"
 
-#: src/global.c:674
+#: src/global.c:677
 msgid "Delete backward from cursor to word start"
 msgstr "Poista kohdistimesta taaksepäin seuraavan sanan alkuun"
 
-#: src/global.c:676
+#: src/global.c:679
 msgid "Delete forward from cursor to next word start"
 msgstr "Poista kohdistimesta eteenpäin seuraavan sanan alkuun"
 
-#: src/global.c:678
+#: src/global.c:681
 msgid "Cut from the cursor position to the end of the file"
 msgstr "Leikkaa kohdistimesta tiedoston loppuun"
 
-#: src/global.c:681
+#: src/global.c:684
 msgid "Justify the current paragraph"
 msgstr "Tasaa nykyinen kappale"
 
-#: src/global.c:682
+#: src/global.c:685
 msgid "Justify the entire file"
 msgstr "Tasaa koko tiedosto"
 
-#: src/global.c:686
+#: src/global.c:689
 msgid "Count the number of lines, words, and characters"
 msgstr "Laske rivien, sanojen ja merkkien määrä"
 
-#: src/global.c:687
+#: src/global.c:690
 msgid "Suspend the editor (return to the shell)"
 msgstr "Hyllytä editori (palaa komentotulkkiin)"
 
-#: src/global.c:689
+#: src/global.c:692
 msgid "Refresh (redraw) the current screen"
 msgstr "Virkistä (piirrä uudelleen) nykyinen ruutu"
 
-#: src/global.c:691
+#: src/global.c:694
 msgid "Try and complete the current word"
 msgstr "Yritä täydentää nykyinen sana"
 
-#: src/global.c:695
+#: src/global.c:698
 msgid "Comment/uncomment the current line (or marked lines)"
 msgstr "Kommentoi/epäkommentoi nykyinen riviä (tai merkityt rivit)"
 
-#: src/global.c:697
+#: src/global.c:700
 msgid "Save file without prompting"
 msgstr "Tallenna tiedosto kysymättä"
 
-#: src/global.c:698
+#: src/global.c:701
 msgid "Search next occurrence backward"
 msgstr "Hae seuraava esiintymä taaksepäin"
 
-#: src/global.c:699
+#: src/global.c:702
 msgid "Search next occurrence forward"
 msgstr "Hae seuraava esiintymä eteenpäin"
 
-#: src/global.c:701
+#: src/global.c:704
 msgid "Start/stop recording a macro"
 msgstr "Käynnistä/Pysäytä makron nauhoitus"
 
-#: src/global.c:702
+#: src/global.c:705
 msgid "Run the last recorded macro"
 msgstr "Suorita viimeksi nauhoitettu makro"
 
-#: src/global.c:703
+#: src/global.c:706
 msgid "Place or remove an anchor at the current line"
 msgstr "Aseta tai poista ankkuri nykyiselle riville"
 
-#: src/global.c:704
+#: src/global.c:707
 msgid "Jump backward to the nearest anchor"
 msgstr "Siirry taaksepäin lähimpään ankkuriin"
 
-#: src/global.c:705
+#: src/global.c:708
 msgid "Jump forward to the nearest anchor"
 msgstr "Siirry eteenpäin lähimpään ankkuriin"
 
-#: src/global.c:707
+#: src/global.c:710
 msgid "Toggle the case sensitivity of the search"
 msgstr "Vaihda haun merkkikoon huomiointi käyttöön tai pois"
 
-#: src/global.c:708
+#: src/global.c:711
 msgid "Reverse the direction of the search"
 msgstr "Vaihda haun suunta"
 
-#: src/global.c:709
+#: src/global.c:712
 msgid "Toggle the use of regular expressions"
 msgstr "Vaihda säännölliset lausekkeet käyttöön tai pois"
 
-#: src/global.c:711
+#: src/global.c:714
 msgid "Recall the previous search/replace string"
 msgstr "Tuo takaisin edellinen etsitty/korvaava merkkijono"
 
-#: src/global.c:712
+#: src/global.c:715
 msgid "Recall the next search/replace string"
 msgstr "Tuo takaisin seuraava etsitty/korvaava merkkijono"
 
-#: src/global.c:715
+#: src/global.c:718
 msgid "Toggle the use of DOS format"
 msgstr "Vaihda DOS-muoto käyttöön tai pois"
 
-#: src/global.c:716
-msgid "Toggle appending"
-msgstr "Vaihda liittäminen loppuun käyttöön tai pois"
+#: src/global.c:719
+msgid "Encrypt with a new password"
+msgstr ""
 
-#: src/global.c:717
-msgid "Toggle prepending"
-msgstr "Vaihda liittäminen alkuun käyttöön tai pois"
-
-#: src/global.c:718
+#: src/global.c:720
 msgid "Toggle backing up of the original file"
 msgstr "Vaihda alkuperäisen tiedoston varmuuskopiointi käyttöön tai pois"
 
-#: src/global.c:719
+#: src/global.c:721
 msgid "Execute a function or an external command"
 msgstr "Suorita funktio tai ulkoinen komento"
-
-#: src/global.c:721
-msgid "Pipe the current buffer (or marked region) to the command"
-msgstr "Putkita nykyinen puskuri (tai merkitty alue) komennolle"
 
 #: src/global.c:723
 msgid "Recall the previous command"
@@ -961,457 +952,462 @@ msgstr "Käynnistä puskuria muotoileva/järjestävä/muokkaava ohjelma"
 msgid "Help"
 msgstr "Ohjeet"
 
-#: src/global.c:783 src/prompt.c:706
+#. TRANSLATORS: The next three strings are shown at the password prompt.
+#: src/global.c:784
+msgid "Confirm"
+msgstr ""
+
+#: src/global.c:787 src/prompt.c:796
 msgid "Cancel"
 msgstr "Peru"
 
-#: src/global.c:803
+#: src/global.c:790
+msgid "Clear Input"
+msgstr ""
+
+#: src/global.c:792
+msgid "Erase Char"
+msgstr ""
+
+#: src/global.c:812
 msgid "Write Out"
 msgstr "Kirjoita"
 
-#: src/global.c:811
+#: src/global.c:820
 msgid "Read File"
 msgstr "Lue tied."
 
-#: src/global.c:815 src/global.c:854
+#: src/global.c:824 src/global.c:863
 msgid "Justify"
 msgstr "Tasaa"
 
 #  "Päivitä"?
-#: src/global.c:821 src/global.c:915 src/global.c:1131
+#: src/global.c:830 src/global.c:924 src/global.c:1140
 msgid "Refresh"
 msgstr "Virkistä"
 
-#: src/global.c:826 src/global.c:918
+#: src/global.c:835 src/global.c:927
 msgid "Where Is"
 msgstr "Hae"
 
-#: src/global.c:829 src/global.c:891
+#: src/global.c:838 src/global.c:900
 msgid "Replace"
 msgstr "Korvaa"
 
-#: src/global.c:842
+#: src/global.c:851
 msgid "Cut"
 msgstr "Leikkaa"
 
-#: src/global.c:845
+#: src/global.c:854
 msgid "Paste"
 msgstr "Liitä"
 
-#: src/global.c:850 src/global.c:1123
+#: src/global.c:859 src/global.c:1132
 msgid "Execute"
 msgstr "Suorita"
 
 #. TRANSLATORS: This refers to the position of the cursor.
-#: src/global.c:860
+#: src/global.c:869
 msgid "Location"
 msgstr "Sijainti"
 
 #  Tämä on "Etsi"-valikossa.
 #  80 sarakkeen näytöllä mahtuu 13 merkkiä, mieluummin 12.
 #  Huomaa myös "Go To Line Help Text".
-#: src/global.c:866 src/global.c:1033
+#: src/global.c:875 src/global.c:1042
 msgid "Go To Line"
 msgstr "Rivinumero"
 
 #. TRANSLATORS: Try to keep the next four strings at most 12 characters.
-#: src/global.c:872
+#: src/global.c:881
 msgid "Undo"
 msgstr "Peru"
 
-#: src/global.c:874
+#: src/global.c:883
 msgid "Redo"
 msgstr "Tee uudelleen"
 
-#: src/global.c:877
+#: src/global.c:886
 msgid "Set Mark"
 msgstr "Merkitse"
 
-#: src/global.c:879 src/global.c:1067
+#: src/global.c:888 src/global.c:1076
 msgid "Copy"
 msgstr "Kopioi"
 
 #. TRANSLATORS: Try to keep the next four strings at most 16 characters.
-#: src/global.c:884
+#: src/global.c:893
 msgid "Case sensitive"
 msgstr "Kirjainkoko"
 
-#: src/global.c:886
+#: src/global.c:895
 msgid "Reg.expression"
 msgstr "Säänn. lauseke"
 
-#: src/global.c:888
+#: src/global.c:897
 msgid "Backwards"
 msgstr "Taaksepäin"
 
-#: src/global.c:893
+#: src/global.c:902
 msgid "No Replace"
 msgstr "Älä korvaa"
 
 #. TRANSLATORS: Try to keep the next two strings at most 10 characters.
-#: src/global.c:898 src/global.c:903
+#: src/global.c:907 src/global.c:912
 msgid "Older"
 msgstr "Vanhempi"
 
-#: src/global.c:900 src/global.c:905
+#: src/global.c:909 src/global.c:914
 msgid "Newer"
 msgstr "Uudempi"
 
 #. TRANSLATORS: Try to keep the next four strings at most 10 characters.
-#: src/global.c:912
+#: src/global.c:921
 msgid "Go To Dir"
 msgstr "Siirry hak."
 
 #. TRANSLATORS: This starts a backward search.
-#: src/global.c:920 src/global.c:939
+#: src/global.c:929 src/global.c:948
 msgid "Where Was"
 msgstr "Hae taaksepäin"
 
 #. TRANSLATORS: This refers to searching the preceding occurrence.
-#: src/global.c:923 src/global.c:943
+#: src/global.c:932 src/global.c:952
 msgid "Previous"
 msgstr "Edellinen"
 
-#: src/global.c:925 src/global.c:945
+#: src/global.c:934 src/global.c:954
 msgid "Next"
 msgstr "Seuraava"
 
 #  versiossa 1.1.99pre2 hakee merkkejä "([{<>}])"
-#: src/global.c:935
+#: src/global.c:944
 msgid "To Bracket"
 msgstr "Sulkeeseen"
 
 #. TRANSLATORS: This means move the cursor one character back.
-#: src/global.c:950 src/global.c:955
+#: src/global.c:959 src/global.c:964
 msgid "Back"
 msgstr "Takaisin"
 
-#: src/global.c:952 src/global.c:957
+#: src/global.c:961 src/global.c:966
 msgid "Forward"
 msgstr "Eteenpäin"
 
 #. TRANSLATORS: Try to keep the next four strings at most 13 characters.
-#: src/global.c:963
+#: src/global.c:972
 msgid "Prev Word"
 msgstr "Ed. sana"
 
-#: src/global.c:965
+#: src/global.c:974
 msgid "Next Word"
 msgstr "Seur. sana"
 
 #. TRANSLATORS: These two mean: "to beginning of line", "to end of line".
-#: src/global.c:969
+#: src/global.c:978
 msgid "Home"
 msgstr "Home"
 
-#: src/global.c:971
+#: src/global.c:980
 msgid "End"
 msgstr "End"
 
 #. TRANSLATORS: Try to keep the next two strings at most 13 characters.
-#: src/global.c:975
+#: src/global.c:984
 msgid "Scroll Left"
 msgstr "Vieritä vasemmalle"
 
-#: src/global.c:977
+#: src/global.c:986
 msgid "Scroll Right"
 msgstr "Vieritä oikealle"
 
 #. TRANSLATORS: Try to keep the next two strings at most 10 characters.
-#: src/global.c:982
+#: src/global.c:991
 msgid "Prev Line"
 msgstr "Ed. rivi"
 
-#: src/global.c:984
+#: src/global.c:993
 msgid "Next Line"
 msgstr "Seur. rivi"
 
 #. TRANSLATORS: Try to keep the next four strings at most 13 characters.
-#: src/global.c:988
+#: src/global.c:997
 msgid "Scroll Up"
 msgstr "Vieritä ylös"
 
-#: src/global.c:990
+#: src/global.c:999
 msgid "Scroll Down"
 msgstr "Vieritä alas"
 
-#: src/global.c:994
+#: src/global.c:1003
 msgid "Prev Block"
 msgstr "Edell. lohko"
 
-#: src/global.c:996
+#: src/global.c:1005
 msgid "Next Block"
 msgstr "Seur. lohko"
 
 #. TRANSLATORS: Try to keep these two strings at most 23 characters.
-#: src/global.c:1000
+#: src/global.c:1009
 msgid "Start of Paragraph"
 msgstr "Kappaleen alku"
 
-#: src/global.c:1002
+#: src/global.c:1011
 msgid "End of Paragraph"
 msgstr "Kappaleen loppu"
 
-#: src/global.c:1007 src/global.c:1230
+#: src/global.c:1016 src/global.c:1231
 msgid "Top Row"
 msgstr "Ylin rivi"
 
-#: src/global.c:1009 src/global.c:1232
+#: src/global.c:1018 src/global.c:1233
 msgid "Bottom Row"
 msgstr "Alin rivi"
 
 #. TRANSLATORS: Try to keep the next four strings at most 10 characters.
-#: src/global.c:1014 src/global.c:1215
+#: src/global.c:1023 src/global.c:1216
 msgid "Prev Page"
 msgstr "Ed. sivu"
 
-#: src/global.c:1016 src/global.c:1217
+#: src/global.c:1025 src/global.c:1218
 msgid "Next Page"
 msgstr "Seur. sivu"
 
-#: src/global.c:1019
+#: src/global.c:1028
 msgid "First Line"
 msgstr "Ens. rivi"
 
-#: src/global.c:1021
+#: src/global.c:1030
 msgid "Last Line"
 msgstr "Viim. rivi"
 
 #. TRANSLATORS: Try to keep these two strings at most 14 characters.
-#: src/global.c:1026
+#: src/global.c:1035
 msgid "Prev File"
 msgstr "Ed. tied."
 
-#: src/global.c:1028
+#: src/global.c:1037
 msgid "Next File"
 msgstr "Seur. tied."
 
 #. TRANSLATORS: The next four strings are names of keyboard keys.
-#: src/global.c:1038
+#: src/global.c:1047
 msgid "Tab"
 msgstr "Sarkain"
 
-#: src/global.c:1040
+#: src/global.c:1049
 msgid "Enter"
 msgstr "Enter"
 
-#: src/global.c:1043
+#: src/global.c:1052
 msgid "Backspace"
 msgstr "Askelpalautin"
 
 # Oletetaan että tämä on näppäimen nimi tässä yhteydessä.
-#: src/global.c:1045
+#: src/global.c:1054
 msgid "Delete"
 msgstr "Delete"
 
 #. TRANSLATORS: The next two strings refer to deleting words.
-#: src/global.c:1050
+#: src/global.c:1059
 msgid "Chop Left"
 msgstr "Leikk. vas."
 
-#: src/global.c:1052
+#: src/global.c:1061
 msgid "Chop Right"
 msgstr "Leikk. oik."
 
-#: src/global.c:1054 src/global.c:1198
+#: src/global.c:1063 src/global.c:1199
 msgid "Cut Till End"
 msgstr "Leikk. loppuun"
 
-#: src/global.c:1059 src/global.c:1164
+#: src/global.c:1068 src/global.c:1169
 msgid "Full Justify"
 msgstr "Täystasaus"
 
-#: src/global.c:1064
+#: src/global.c:1073
 msgid "Word Count"
 msgstr "Sanamäärä"
 
-#: src/global.c:1071
+#: src/global.c:1080
 msgid "Verbatim"
 msgstr "Merkintarkka"
 
-#: src/global.c:1078
+#: src/global.c:1087
 msgid "Indent"
 msgstr "Sisennä"
 
-#: src/global.c:1080
+#: src/global.c:1089
 msgid "Unindent"
 msgstr "Epäsisennä"
 
-#: src/global.c:1084
+#: src/global.c:1093
 msgid "Comment Lines"
 msgstr "Kommenttirivit"
 
-#: src/global.c:1088
+#: src/global.c:1097
 msgid "Complete"
 msgstr "Täydennä"
 
-#: src/global.c:1093
+#: src/global.c:1102
 msgid "Record"
 msgstr "Nauhoita"
 
-#: src/global.c:1095
+#: src/global.c:1104
 msgid "Run Macro"
 msgstr "Suorita makro"
 
 #. TRANSLATORS: This refers to deleting a line or marked region.
-#: src/global.c:1099
+#: src/global.c:1108
 msgid "Zap"
 msgstr "Tuhoa"
 
-#: src/global.c:1102
+#: src/global.c:1111
 msgid "Anchor"
 msgstr "Ankkuri"
 
-#: src/global.c:1104
+#: src/global.c:1113
 msgid "Up to anchor"
 msgstr "Ylös ankkuriin asti"
 
-#: src/global.c:1106
+#: src/global.c:1115
 msgid "Down to anchor"
 msgstr "Alas ankkuriin asti"
 
 #. TRANSLATORS: Try to keep the next four strings at most 10 characters.
-#: src/global.c:1110 src/global.c:1156
+#: src/global.c:1119 src/global.c:1161
 msgid "Spell Check"
 msgstr "Oikoluku"
 
-#: src/global.c:1114 src/global.c:1160
+#: src/global.c:1123 src/global.c:1165
 msgid "Linter"
 msgstr "Tarkastin"
 
-#: src/global.c:1118 src/global.c:1168
+#: src/global.c:1127 src/global.c:1173
 msgid "Formatter"
 msgstr "Muotoilin"
 
-#: src/global.c:1126 src/global.c:1201
+#: src/global.c:1135 src/global.c:1202
 msgid "Suspend"
 msgstr "Hyllytä"
 
-#: src/global.c:1135
+#: src/global.c:1144
 msgid "Center"
 msgstr "Keskitä"
 
-#: src/global.c:1137
+#: src/global.c:1146
 msgid "Cycle"
 msgstr "Kierrätä"
 
-#: src/global.c:1141
+#: src/global.c:1150
 msgid "Save"
 msgstr "Tallenna"
 
-#: src/global.c:1151
-msgid "Pipe Text"
-msgstr "Putkita tekstiä"
-
-#: src/global.c:1173
+#: src/global.c:1178
 msgid "DOS Format"
 msgstr "DOS-muoto"
 
-#: src/global.c:1181
+#: src/global.c:1184
 msgid "Backup File"
 msgstr "Varmuuskopio"
 
-#: src/global.c:1184
-msgid "Append"
-msgstr "Lisää loppuun"
+#: src/global.c:1188
+msgid "Password"
+msgstr ""
 
-#: src/global.c:1186
-msgid "Prepend"
-msgstr "Lisää alkuun"
-
-#: src/global.c:1190
+#: src/global.c:1191
 msgid "No Conversion"
 msgstr "Ei muunnosta"
 
-#: src/global.c:1195
+#: src/global.c:1196
 msgid "Execute Command"
 msgstr "Suorita komento"
 
-#: src/global.c:1205
+#: src/global.c:1206
 msgid "Discard buffer"
 msgstr "Hylkää puskuri"
 
 #. TRANSLATORS: This invokes the file browser.
-#: src/global.c:1212
+#: src/global.c:1213
 msgid "Browse"
 msgstr "Selaa"
 
-#: src/global.c:1220
+#: src/global.c:1221
 msgid "First File"
 msgstr "Ensimm. tied."
 
-#: src/global.c:1222
+#: src/global.c:1223
 msgid "Last File"
 msgstr "Viim. tied."
 
-#: src/global.c:1226
+#: src/global.c:1227
 msgid "Left Column"
 msgstr "Vasen sarake"
 
-#: src/global.c:1228
+#: src/global.c:1229
 msgid "Right Column"
 msgstr "Oikea sarake"
 
 #. TRANSLATORS: The next two strings may be up to 37 characters each.
-#: src/global.c:1239
+#: src/global.c:1240
 msgid "Previous Linter message"
 msgstr "Edellinen tarkistimen viesti"
 
-#: src/global.c:1241
+#: src/global.c:1242
 msgid "Next Linter message"
 msgstr "Seuraava tarkistimen viesti"
 
 #. TRANSLATORS: The next thirteen strings are toggle descriptions;
 #. * they are best kept shorter than 40 characters, but may be longer.
-#: src/global.c:1635
+#: src/global.c:1633
 msgid "Hidden interface"
 msgstr "Piilotettu käyttöliittymä"
 
-#: src/global.c:1637
+#: src/global.c:1635
 msgid "Help mode"
 msgstr "Ohjetila"
 
-#: src/global.c:1639
+#: src/global.c:1637
 msgid "Constant cursor position display"
 msgstr "Jatkuva kohdistimen sijainnin näyttö"
 
-#: src/global.c:1641
+#: src/global.c:1639
 msgid "Line numbering"
 msgstr "Rivinumerointi"
 
-#: src/global.c:1643
+#: src/global.c:1641
 msgid "Whitespace display"
 msgstr "Tyhjemerkkien näyttö"
 
-#: src/global.c:1645
+#: src/global.c:1643
 msgid "Color syntax highlighting"
 msgstr "Värillinen syntaksin korostus"
 
-#: src/global.c:1647
+#: src/global.c:1645
 msgid "Soft wrapping of overlong lines"
 msgstr "Ylipitkien rivien pehmeä rivitys"
 
-#: src/global.c:1649
+#: src/global.c:1647
 msgid "Hard wrapping of overlong lines"
 msgstr "Ylipitkien rivien kova rivitys"
 
-#: src/global.c:1651
+#: src/global.c:1649
 msgid "Conversion of typed tabs to spaces"
 msgstr "Näppäiltyjen sarkainten muunnos välilyönneiksi"
 
-#: src/global.c:1653
+#: src/global.c:1651
 msgid "Auto indent"
 msgstr "Automaattinen sisennys"
 
-#: src/global.c:1655
+#: src/global.c:1653
 msgid "Smart home key"
 msgstr "Älykäs Home-näppäin"
 
-#: src/global.c:1657
+#: src/global.c:1655
 msgid "Cut to end"
 msgstr "Leikkaa loppuun saakka"
 
-#: src/global.c:1659
+#: src/global.c:1657
 msgid "Mouse support"
 msgstr "Hiirituki"
 
@@ -1463,7 +1459,7 @@ msgstr ""
 "paina Enter.\n"
 "\n"
 
-#: src/help.c:72 src/help.c:136 src/help.c:159 src/help.c:175
+#: src/help.c:72 src/help.c:136 src/help.c:159 src/help.c:173
 msgid ""
 " The following function keys are available at this prompt:\n"
 "\n"
@@ -1497,9 +1493,9 @@ msgid ""
 " Type in the name of a file to be inserted into the current file buffer at "
 "the current cursor location.\n"
 "\n"
-" If you have compiled nano with multiple file buffer support, and enable "
+" If you have compiled zu with multiple file buffer support, and enable "
 "multiple file buffers with the -F or --multibuffer command line flags, the "
-"Meta-F toggle, or a nanorc file, inserting a file will cause it to be loaded "
+"Meta-F toggle, or a zurc file, inserting a file will cause it to be loaded "
 "into a separate buffer (use Meta-< and > to switch between file buffers).  "
 msgstr ""
 "Lisää tiedosto -komennon käyttöohje\n"
@@ -1507,9 +1503,9 @@ msgstr ""
 " Kirjoita tiedoston nimi, jonka sisältö lisätään nykyiseen tiedostopuskuriin "
 "kohdistimen kohdalle.\n"
 "\n"
-" Jos olet kääntänyt nanon useamman tiedostopuskurin tuella, ja ottanut tuen "
+" Jos olet kääntänyt zu:n useamman tiedostopuskurin tuella, ja ottanut tuen "
 "käyttöön komentorivilipulla -F tai --multibuffer, Meta-F-näppäinkomennolla "
-"tai nanorc-tiedostossa, tiedoston sisältö ladataan erilliseen puskuriin. "
+"tai zurc-tiedostossa, tiedoston sisältö ladataan erilliseen puskuriin. "
 "(Tiedostopuskureita voit vaihtaa näppäinkomennoilla M-, ja M-.).  "
 
 #: src/help.c:94
@@ -1648,31 +1644,19 @@ msgid ""
 "Execute Command Help Text\n"
 "\n"
 " This mode allows you to insert the output of a command run by the shell "
-"into the current buffer (or into a new buffer).  If the command is preceded "
-"by '|' (the pipe symbol), the current contents of the buffer (or marked "
-"region) will be piped to the command.  "
+"into the current buffer (or into a new buffer).  "
 msgstr ""
-"Suorita komento -komennon käyttöohje\n"
-"\n"
-" Tämän valikon kautta voit ajaa komentotulkissa komennon ja liittää sen "
-"tulosteet nykyiseen puskuriin (tai uuteen puskuriin). Jos komennon edellä on "
-"”|” (putkimerkki), puskurin (tai merkityn alueen) nykyinen sisältö "
-"putkitetaan komennolle. "
 
-#: src/help.c:172
+#: src/help.c:170
 msgid ""
 "If you just need another blank buffer, do not enter any command.\n"
 "\n"
-" You can also pick one of four tools, or cut a large piece of the buffer, or "
-"put the editor to sleep.\n"
+" You can also justify the entire buffer, or cut a large piece of the buffer, "
+"or put the editor to sleep.\n"
 "\n"
 msgstr ""
-"Jos tarvitset vain uuden tyhjän puskurin, älä syötä mitään komentoa. \n"
-"\n"
-" Voit myös valita yhden neljästä työkalusta, leikata ison palan puskurista "
-"tai laittaa editorin lepotilaan.\n"
 
-#: src/help.c:178
+#: src/help.c:176
 msgid ""
 "=== Linter ===\n"
 "\n"
@@ -1688,7 +1672,7 @@ msgstr ""
 "näppäimillä voi vaihtaa vanhempien ja uudempien viestien välillä.\n"
 "\n"
 
-#: src/help.c:183
+#: src/help.c:181
 msgid ""
 " The following function keys are available in Linter mode:\n"
 "\n"
@@ -1696,25 +1680,27 @@ msgstr ""
 " Seuraavat funktionäppäimet ovat käytössä tarkastintilassa:\n"
 "\n"
 
-#: src/help.c:190
+#: src/help.c:188
 msgid ""
-"Main nano help text\n"
+"Main zu help text\n"
 "\n"
-" The nano editor is designed to emulate the functionality and ease-of-use of "
-"the UW Pico text editor.  There are four main sections of the editor.  The "
-"top line shows the program version, the current filename being edited, and "
-"whether or not the file has been modified.  Next is the main editor window "
-"showing the file being edited.  The status line is the third line from the "
-"bottom and shows important messages.  "
+" The zu editor is a fork of GNU nano for editing encrypted text files.  Like "
+"nano, it is designed to emulate the functionality and ease-of-use of the UW "
+"Pico text editor.  There are four main sections of the editor.  The top line "
+"shows the program version, the current filename being edited, and whether or "
+"not the file has been modified.  Next is the main editor window showing the "
+"file being edited.  The status line is the third line from the bottom and "
+"shows important messages.  "
 msgstr ""
-"Nanon pääohje\n"
+"Zu:n pääohje\n"
 "\n"
-" Nano-editori on suunniteltu vastaamaan toiminnallisuudeltaan ja "
-"helppokäyttöisyydeltään UW Pico -tekstieditoria. Nanossa koostuu neljästä "
-"osasta. Ylin rivi näyttää ohjelman versionumeron, muokattavana olevan "
-"tiedoston nimen sekä sen, onko tiedostoa muutettu. Seuraavana on pääikkuna, "
-"jossa näkyy muokattava tiedosto. Kolmantena alhaalta lukien oleva tilarivi "
-"näyttää tärkeät viestit.  "
+" Zu-editori on GNU nanosta haarautettu editori salattujen tekstitiedostojen "
+"muokkaamiseen. Nanon tavoin se on suunniteltu vastaamaan "
+"toiminnallisuudeltaan ja helppokäyttöisyydeltään UW Pico -tekstieditoria. Zu:"
+"ssa koostuu neljästä osasta. Ylin rivi näyttää ohjelman versionumeron, "
+"muokattavana olevan tiedoston nimen sekä sen, onko tiedostoa muutettu. "
+"Seuraavana on pääikkuna, jossa näkyy muokattava tiedosto. Kolmantena "
+"alhaalta lukien oleva tilarivi näyttää tärkeät viestit.  "
 
 #: src/help.c:200
 msgid ""
@@ -1751,7 +1737,7 @@ msgstr ""
 msgid "enable/disable"
 msgstr "käytössä/pois"
 
-#: src/help.c:584 src/nano.c:1660
+#: src/help.c:584 src/nano.c:1682
 msgid "^W = Ctrl+W    M-W = Alt+W"
 msgstr "^W = Ctrl+W    M-W = Alt+W"
 
@@ -1759,21 +1745,15 @@ msgstr "^W = Ctrl+W    M-W = Alt+W"
 #, c-format
 msgid ""
 "Unable to create directory %s: %s\n"
-"It is required for saving/loading search history or cursor positions.\n"
+"It is required for saving/loading cursor positions.\n"
 msgstr ""
-"Hakemiston %s luominen epäonnistui: %s\n"
-"Sitä vaaditaan hakuhistorian ja kohdistimen sijaintien tallentamiseksi/"
-"lataamiseksi.\n"
 
 #: src/history.c:245
 #, c-format
 msgid ""
 "Path %s is not a directory and needs to be.\n"
-"Nano will be unable to load or save search history or cursor positions.\n"
+"Zu will be unable to load or save cursor positions.\n"
 msgstr ""
-"Polku %s ei ole hakemisto vaikka sen on oltava.\n"
-"Nano ei kykene lataamaan tai tallentamaan hakuhistoriaa eikä kohdistimen "
-"sijainteja.\n"
 
 #: src/history.c:338 src/history.c:476
 #, c-format
@@ -1786,27 +1766,27 @@ msgstr "Tiedoston %s oikeuksien rajoittaminen epäonnistui: %s"
 msgid "Not possible with '%s'"
 msgstr "Ei mahdollista valitsimen ”%s” kanssa"
 
-#: src/nano.c:201
+#: src/nano.c:210
 msgid "Key is invalid in view mode"
 msgstr "Näppäin on virheellinen katselutilassa"
 
-#: src/nano.c:208
+#: src/nano.c:217
 msgid "This function is disabled in restricted mode"
 msgstr "Tämä toiminto on poissa käytöstä rajoitetussa tilassa"
 
-#: src/nano.c:223
+#: src/nano.c:232
 msgid "To suspend, type ^T^Z"
 msgstr "Näppäile ^T^Z keskeyttääksesi"
 
-#: src/nano.c:312
+#: src/nano.c:325
 msgid "No file name"
 msgstr "Ei tiedostonimeä"
 
-#: src/nano.c:314
+#: src/nano.c:327
 msgid "Save modified buffer? "
 msgstr "Tallennetaanko muokattu puskuri? "
 
-#: src/nano.c:339
+#: src/nano.c:352
 #, c-format
 msgid ""
 "\n"
@@ -1815,7 +1795,14 @@ msgstr ""
 "\n"
 "Liian monta .save-tiedostoa\n"
 
-#: src/nano.c:341
+#: src/nano.c:354
+#, c-format
+msgid ""
+"\n"
+"Buffer not written to %s: no password\n"
+msgstr ""
+
+#: src/nano.c:356
 #, c-format
 msgid ""
 "\n"
@@ -1824,18 +1811,18 @@ msgstr ""
 "\n"
 "Puskuri kirjoitettu tiedostoon %s\n"
 
-#: src/nano.c:492
+#: src/nano.c:524
 #, c-format
 msgid ""
-"Usage: nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n"
+"Usage: zu [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n"
 "\n"
 msgstr ""
-"Käyttö: nano [VALITSIMET] [[+RIVI[,SARAKE]] TIEDOSTO]...\n"
+"Käyttö: zu [VALITSIMET] [[+RIVI[,SARAKE]] TIEDOSTO]...\n"
 "\n"
 
 #. TRANSLATORS: The next two strings are part of the --help output.
 #. * It's best to keep its lines within 80 characters.
-#: src/nano.c:496
+#: src/nano.c:528
 #, c-format
 msgid ""
 "To place the cursor on a specific line of a file, put the line number with\n"
@@ -1844,755 +1831,760 @@ msgstr ""
 "Kohdistimen asettamiseksi tiedoston tietylle riville anna rivinumero\n"
 "”+”:n kanssa ennen tiedostonimeä. Sarakenumeron voi lisätä pilkun jälkeen.\n"
 
-#: src/nano.c:498
+#: src/nano.c:530
 #, c-format
 msgid ""
-"When a filename is '-', nano reads data from standard input.\n"
+"When a filename is '-', zu reads data from standard input.\n"
 "\n"
 msgstr ""
-"Kun tiedostonimi on ”-”, nano lukee datan vakiosyötteestä.\n"
+"Kun tiedostonimi on ”-”, zu lukee datan vakiosyötteestä.\n"
 "\n"
 
 #. TRANSLATORS: The next three are column headers of the --help output.
-#: src/nano.c:500
+#: src/nano.c:532
 msgid "Option"
 msgstr "Valitsin"
 
-#: src/nano.c:500
+#: src/nano.c:532
 msgid "Long option"
 msgstr "Pitkä valitsin"
 
-#: src/nano.c:500
+#: src/nano.c:532
 msgid "Meaning"
 msgstr "Merkitys"
 
 #. TRANSLATORS: The next forty or so strings are option descriptions
 #. * for the --help output.  Try to keep them at most 40 characters.
-#: src/nano.c:503
+#: src/nano.c:535
 msgid "Enable smart home key"
 msgstr "Ota käyttöön älykäs Home-näppäin"
 
 #  "tallennettaessa"?
-#: src/nano.c:505
+#: src/nano.c:537
 msgid "Save backups of existing files"
 msgstr "Tallenna varmuuskopiot olemassa olevista tiedostoista"
 
-#: src/nano.c:506
+#: src/nano.c:538
 msgid "-C <dir>"
 msgstr "-C <hak>"
 
-#: src/nano.c:506
+#: src/nano.c:538
 msgid "--backupdir=<dir>"
 msgstr "--backupdir=<hak>"
 
-#: src/nano.c:507
+#: src/nano.c:539
 msgid "Directory for saving unique backup files"
 msgstr "Hakemisto uniikkien varmuuskopiotiedostojen tallentamiseen"
 
-#: src/nano.c:510
+#: src/nano.c:542
 msgid "Use bold instead of reverse video text"
 msgstr "Käytä tekstin lihavointia käänteisten värien sijaan"
 
-#: src/nano.c:512
+#: src/nano.c:544
 msgid "Convert typed tabs to spaces"
 msgstr "Muunna näppäillyt sarkaimet välilyönneiksi"
 
-#: src/nano.c:516
+#: src/nano.c:548
 msgid "Read a file into a new buffer by default"
 msgstr "Lue tiedosto uuteen puskuriin oletusarvoisesti"
 
-#: src/nano.c:519
+#: src/nano.c:551
 msgid "Use (vim-style) lock files"
 msgstr "Käytä (vim-tyylisiä) lukkotiedostoja"
 
-#: src/nano.c:523
-msgid "Save & reload old search/replace strings"
-msgstr "Tallenna ja lataa vanhat etsityt/korvaavat merkkijonot"
+#: src/nano.c:554
+msgid "Don't look at zurc files"
+msgstr "Älä käytä zurc-tiedostoja"
 
-#: src/nano.c:526
-msgid "Don't look at nanorc files"
-msgstr "Älä käytä nanorc-tiedostoja"
-
-#: src/nano.c:529
+#: src/nano.c:557
 msgid "-J <number>"
 msgstr "-J <luku>"
 
-#: src/nano.c:529
+#: src/nano.c:557
 msgid "--guidestripe=<number>"
 msgstr "--guidestripe=<luku>"
 
-#: src/nano.c:530
+#: src/nano.c:558
 msgid "Show a guiding bar at this column"
 msgstr "Näytä ohjaava pystypalkki tässä sarakkeessa"
 
-#: src/nano.c:532
+#: src/nano.c:560
 msgid "Fix numeric keypad key confusion problem"
 msgstr "Korjaa numeronäppäimistön sekaantumisongelma"
 
-#: src/nano.c:534
+#: src/nano.c:562
 msgid "Don't add an automatic newline"
 msgstr "Älä lisää automaattista rivinvaihtoa"
 
-#: src/nano.c:537
+#: src/nano.c:565
 msgid "Trim tail spaces when hard-wrapping"
 msgstr "Siisti välilyönnit rivien lopusta kovarivittäessä"
 
-#: src/nano.c:540
+#: src/nano.c:568
 msgid "Don't convert files from DOS format"
 msgstr "Älä muunna tiedostoja DOS-muodosta"
 
-#: src/nano.c:541
+#: src/nano.c:569
 msgid "Leading whitespace means new paragraph"
 msgstr "Edeltävä tyhje tarkoittaa uutta kappaletta"
 
-#: src/nano.c:545
+#: src/nano.c:573
 msgid "Save & restore position of the cursor"
 msgstr "Tallenna ja palauta osoittimen sijainti"
 
-#: src/nano.c:548
+#: src/nano.c:576
 msgid "-Q <regex>"
 msgstr "-Q <säänn.l.>"
 
-#: src/nano.c:548
+#: src/nano.c:576
 msgid "--quotestr=<regex>"
 msgstr "--quotestr=<säänn.l.>"
 
 #. TRANSLATORS: This refers to email quoting,
 #. * like the > in: > quoted text.
-#: src/nano.c:551
+#: src/nano.c:579
 msgid "Regular expression to match quoting"
 msgstr "(Sähköpostin) lainauksiin täsmäävä säännöllinen lauseke"
 
-#: src/nano.c:554
+#: src/nano.c:582
 msgid "Restrict access to the filesystem"
 msgstr "Rajoita pääsyä tiedostojärjestelmään"
 
-#: src/nano.c:556
+#: src/nano.c:584
 msgid "Display overlong lines on multiple rows"
 msgstr "Näytä ylipitkät rivit usealla rivillä"
 
-#: src/nano.c:557
+#: src/nano.c:585
 msgid "-T <number>"
 msgstr "-T <luku>"
 
-#: src/nano.c:557
+#: src/nano.c:585
 msgid "--tabsize=<number>"
 msgstr "--tabsize=<luku>"
 
-#: src/nano.c:558
+#: src/nano.c:586
 msgid "Make a tab this number of columns wide"
 msgstr "Asetan sarkaimen leveydeksi näin monta saraketta"
 
-#: src/nano.c:560
+#: src/nano.c:588
 msgid "Wipe status bar upon next keystroke"
 msgstr "Pyyhi tilapalkki seuraavalla näppäilyllä"
 
-#: src/nano.c:561
+#: src/nano.c:589
 msgid "Print version information and exit"
 msgstr "Näytä versiotiedot ja lopeta"
 
-#: src/nano.c:563
+#: src/nano.c:591
 msgid "Detect word boundaries more accurately"
 msgstr "Havaitse sanarajat tarkemmin"
 
-#: src/nano.c:564
+#: src/nano.c:592
 msgid "-X <string>"
 msgstr "-X <mjono>"
 
-#: src/nano.c:564
+#: src/nano.c:592
 msgid "--wordchars=<string>"
 msgstr "--wordchars=<mjono>"
 
-#: src/nano.c:565
+#: src/nano.c:593
 msgid "Which other characters are word parts"
 msgstr "Mitkä muut merkit ovat sanan osia"
 
-#: src/nano.c:568
+#: src/nano.c:596
 msgid "-Y <name>"
 msgstr "-Y <nimi>"
 
-#: src/nano.c:568
+#: src/nano.c:596
 msgid "--syntax=<name>"
 msgstr "--syntax=<nimi>"
 
-#: src/nano.c:569
+#: src/nano.c:597
 msgid "Syntax definition to use for coloring"
 msgstr "Väritykseen käytettävä syntaksimääritys"
 
-#: src/nano.c:572
+#: src/nano.c:600
 msgid "Let Bsp and Del erase a marked region"
 msgstr "Anna askelpalauttimen ja Deleten poistaa merkitty alue"
 
-#: src/nano.c:573
+#: src/nano.c:601
 msgid "When soft-wrapping, do it at whitespace"
 msgstr "Tee pehmeärivitys tyhjeen kohdalta"
 
-#: src/nano.c:576
+#: src/nano.c:604
 msgid "Automatically hard-wrap overlong lines"
 msgstr "Kovarivitä pitkät rivit automaattisesti"
 
-#: src/nano.c:578
+#: src/nano.c:606
 msgid "Constantly show cursor position"
 msgstr "Näytä kohdistimen sijainti jatkuvasti"
 
-#: src/nano.c:579
+#: src/nano.c:607
 msgid "Fix Backspace/Delete confusion problem"
 msgstr "Korjaa Backspace/Delete-näppäinten sekaantumisongelma"
 
-#: src/nano.c:581
+#: src/nano.c:609
 msgid "Keep the line below the title bar empty"
 msgstr "Pidä otsikkopalkin alapuolinen rivi tyhjänä"
 
-#: src/nano.c:584
+#: src/nano.c:612
 msgid "-f <file>"
 msgstr "-f <tiedosto>"
 
-#: src/nano.c:584
+#: src/nano.c:612
 msgid "--rcfile=<file>"
 msgstr "--rcfile=<tiedosto>"
 
-#: src/nano.c:585
-msgid "Use only this file for configuring nano"
-msgstr "Käytä vain tätä tiedostoa nanon konfigurointiin"
+#: src/nano.c:613
+msgid "Use only this file for configuring zu"
+msgstr "Käytä vain tätä tiedostoa zu:n konfigurointiin"
 
-#: src/nano.c:588
+#: src/nano.c:616
 msgid "Show cursor in file browser & help text"
 msgstr "Näytä kohdistin tiedostoselaimessa ja ohjetekstissä"
 
-#: src/nano.c:590
+#: src/nano.c:618
 msgid "Show this help text and exit"
 msgstr "Näytä tämä ohjeteksti ja poistu"
 
-#: src/nano.c:592
+#: src/nano.c:620
 msgid "Automatically indent new lines"
 msgstr "Sisennä uudet rivit automaattisesti"
 
-#: src/nano.c:593
+#: src/nano.c:621
 msgid "Scroll per half-screen, not per line"
 msgstr "Vieritä puoliruuduittain, ei riveittäin"
 
-#: src/nano.c:594
+#: src/nano.c:622
 msgid "Cut from cursor to end of line"
 msgstr "Leikkaa kohdistimesta rivin loppuun"
 
-#: src/nano.c:597
+#: src/nano.c:625
 msgid "Show line numbers in front of the text"
 msgstr "Näytä rivinumerot tekstin edessä"
 
-#: src/nano.c:600
+#: src/nano.c:628
 msgid "Enable the use of the mouse"
 msgstr "Ota hiiri käyttöön"
 
-#: src/nano.c:603
+#: src/nano.c:631
 msgid "Do not read the file (only write it)"
 msgstr "Älä lue tiedostoa (kirjoita pelkästään)"
 
-#: src/nano.c:606
+#: src/nano.c:634
 msgid "-o <dir>"
 msgstr "-o <hak>"
 
-#: src/nano.c:606
+#: src/nano.c:634
 msgid "--operatingdir=<dir>"
 msgstr "--operatingdir=<hak>"
 
-#: src/nano.c:607
+#: src/nano.c:635
 msgid "Set operating directory"
 msgstr "Aseta toimintahakemisto"
 
-#: src/nano.c:609
+#: src/nano.c:637
 msgid "Preserve XON (^Q) and XOFF (^S) keys"
 msgstr "Salli XON (^Q)- ja XOFF (^S) -näppäimet"
 
-#: src/nano.c:611
+#: src/nano.c:639
 msgid "Show a position+portion indicator"
 msgstr "Näytä sijainti+osio-indikaattori"
 
-#: src/nano.c:614
+#: src/nano.c:642
 msgid "-r <number>"
 msgstr "-r <luku>"
 
-#: src/nano.c:614
+#: src/nano.c:642
 msgid "--fill=<number>"
 msgstr "--fill=<luku>"
 
-#: src/nano.c:615
+#: src/nano.c:643
 msgid "Set width for hard-wrap and justify"
 msgstr "Aseta kovarivityksen ja tasauksen leveys"
 
-#: src/nano.c:619
+#: src/nano.c:647
 msgid "-s <program>"
 msgstr "-s <ohjelma>"
 
-#: src/nano.c:619
+#: src/nano.c:647
 msgid "--speller=<program>"
 msgstr "--speller=<ohjelma>"
 
-#: src/nano.c:620
+#: src/nano.c:648
 msgid "Use this alternative spell checker"
 msgstr "Käytä vaihtoehtoista oikolukuohjelmaa"
 
-#: src/nano.c:622
+#: src/nano.c:650
 msgid "Save changes on exit, don't prompt"
 msgstr "Tallenna tiedosto kysymättä poistuttaessa"
 
-#: src/nano.c:624
+#: src/nano.c:652
 msgid "Save a file by default in Unix format"
 msgstr "Tallenna tiedosto oletusarvoisesti Unix-muodossa"
 
-#: src/nano.c:626
+#: src/nano.c:654
 msgid "View mode (read-only)"
 msgstr "Katselutila (vain luku)"
 
-#: src/nano.c:628
+#: src/nano.c:656
 msgid "Don't hard-wrap long lines [default]"
 msgstr "Älä kovarivitä pitkiä rivejä [oletus]"
 
-#: src/nano.c:630
+#: src/nano.c:658
 msgid "Don't show the two help lines"
 msgstr "Älä näytä kahta ohjeriviä"
 
-#: src/nano.c:632
+#: src/nano.c:660
 msgid "Make Ctrl+Right stop at word ends"
 msgstr "Aseta Ctrl+oikea pysähtymään sanojen lopussa"
 
-#: src/nano.c:635
+#: src/nano.c:663
 msgid "List the names of available syntaxes"
 msgstr "Listaa käytettävissä olevien syntaksien nimet"
 
-#: src/nano.c:638
+#: src/nano.c:666
 msgid "Also try magic to determine syntax"
 msgstr "Kokeile myös taikaa syntaksin päättelyyn"
 
-#: src/nano.c:641
+#: src/nano.c:669
 msgid "Accept 'filename:linenumber' notation"
 msgstr "Hyväksy ”tiedostonimi:rivinumero”-merkintätapa"
 
-#: src/nano.c:642
+#: src/nano.c:670
 msgid "Show some states on the title bar"
 msgstr "Näytä joitakin tiloja otsikkopalkissa"
 
-#: src/nano.c:643
+#: src/nano.c:671
 msgid "Show a feedback bar at the bottom"
 msgstr "Näytä palautepalkki alareunassa"
 
-#: src/nano.c:644
+#: src/nano.c:672
 msgid "Hide all bars, use whole terminal"
 msgstr "Piilota kaikki palkit, käytä koko pääte"
 
-#: src/nano.c:645
+#: src/nano.c:673
 msgid "Scroll only the current line sideways"
 msgstr "Vieritä vain nykyistä riviä sivusuunnassa"
 
-#: src/nano.c:647
+#: src/nano.c:675
 msgid "Use better-known key bindings"
 msgstr "Käytä paremmin tunnettuja näppäinsidoksia"
 
-#: src/nano.c:657
+#: src/nano.c:685
 #, c-format
-msgid " GNU nano, version %s\n"
-msgstr " GNU nano, versio %s\n"
+msgid " zu, version %s\n"
+msgstr " zu, versio %s\n"
 
 #. TRANSLATORS: The %s is the year of the latest release.
-#: src/nano.c:661
+#: src/nano.c:689
 #, c-format
 msgid " (C) %s the Free Software Foundation and various contributors\n"
 msgstr " © %s Free Software Foundation ja lukuisat avustajat\n"
 
-#: src/nano.c:663
+#: src/nano.c:691
 #, c-format
 msgid " Compiled options:"
 msgstr " Mukaan käännetyt valitsimet:"
 
-#: src/nano.c:798
+#: src/nano.c:814
 #, c-format
 msgid "Available syntaxes:\n"
 msgstr "Saatavilla olevat syntaksit:\n"
 
-#: src/nano.c:845
+#: src/nano.c:861
 msgid "Could not reconnect stdin to keyboard\n"
 msgstr ""
 "Vakiosyötettä ei voitu uudelleenyhdistää näppäimistöön\n"
 "\n"
 
-#: src/nano.c:863
+#: src/nano.c:879
 #, c-format
 msgid "Reading data from keyboard; type ^D or ^D^D to finish.\n"
 msgstr "Luetaan dataa näppäimistöltä; näppäile lopuksi ^D tai ^D^D.\n"
 
-#: src/nano.c:872
+#: src/nano.c:888
 #, c-format
 msgid "Failed to open stdin: %s"
 msgstr "Vakiosyötteen avaaminen epäonnistui: %s"
 
-#: src/nano.c:954
+#: src/nano.c:970
 msgid "Received SIGHUP or SIGTERM\n"
 msgstr "Vastaanotettiin SIGHUP tai SIGTERM\n"
 
-#: src/nano.c:961
-#, c-format
-msgid "Sorry! Nano crashed!  Code: %d.  Please report a bug.\n"
-msgstr "Sori! Nano kaatui!  Koodi: %d.  Ilmoitathan ohjelmaviasta.\n"
-
 #: src/nano.c:977
 #, c-format
-msgid "Use \"fg\" to return to nano.\n"
-msgstr "Palaa nanoon komennolla ”fg”.\n"
+msgid "Sorry! Zu crashed!  Code: %d.  Please report a bug.\n"
+msgstr "Sori! Zu kaatui!  Koodi: %d.  Ilmoitathan ohjelmaviasta.\n"
 
-#: src/nano.c:1120
+#: src/nano.c:993
+#, c-format
+msgid "Use \"fg\" to return to zu.\n"
+msgstr "Palaa zu:hun komennolla ”fg”.\n"
+
+#: src/nano.c:1136
 msgid "Current syntax determines Tab"
 msgstr "Nykyinen syntaksi määrää sarkaimen"
 
-#: src/nano.c:1147
+#: src/nano.c:1163
 msgid "enabled"
 msgstr "käytössä"
 
-#: src/nano.c:1147
+#: src/nano.c:1163
 msgid "disabled"
 msgstr "ei käytössä"
 
 #. TRANSLATORS: This refers to a sequence of escape codes
 #. * (from the keyboard) that nano does not recognize.
-#: src/nano.c:1290
+#: src/nano.c:1312
 msgid "Unknown sequence"
 msgstr "Tuntematon näppäinsarja"
 
-#: src/nano.c:1293 src/rcfile.c:819
+#: src/nano.c:1315 src/rcfile.c:815
 #, c-format
 msgid "Unknown function: %s"
 msgstr "Tuntematon funktio: %s"
 
-#: src/nano.c:1295
+#: src/nano.c:1317
 msgid "Missing }"
 msgstr "Puuttuva }"
 
 #. TRANSLATORS: This refers to an unbound function key.
-#: src/nano.c:1300
+#: src/nano.c:1322
 #, c-format
 msgid "Unbound key: F%i"
 msgstr "Sitomaton näppäin: F%i"
 
-#: src/nano.c:1303
+#: src/nano.c:1325
 msgid "Unbound key"
 msgstr "Sitomaton näppäin"
 
-#: src/nano.c:1307
+#: src/nano.c:1329
 #, c-format
 msgid "Unbindable key: M-^%c"
 msgstr "Ei-sidottava näppäin: M-^%c"
 
-#: src/nano.c:1312 src/nano.c:1315 src/nano.c:1319 src/nano.c:1322
+#: src/nano.c:1334 src/nano.c:1337 src/nano.c:1341 src/nano.c:1344
 #, c-format
 msgid "Unbound key: %s%c"
 msgstr "Sitomaton näppäin: %s%c"
 
-#: src/nano.c:1317
+#: src/nano.c:1339
 msgid "Unbindable key: ^["
 msgstr "Ei-sidottava näppäin: ^["
 
-#: src/nano.c:1457
+#: src/nano.c:1479
 msgid "Flawed paste"
 msgstr "Kelvoton liittäminen"
 
-#: src/nano.c:1926 src/rcfile.c:1667
+#: src/nano.c:1953 src/rcfile.c:1676
 #, c-format
 msgid "Guide column \"%s\" is invalid"
 msgstr "Ohjaava sarake ”%s” ei kelpaa"
 
 #  puuttuu tai liian iso tai liian pieni
-#: src/nano.c:1972 src/rcfile.c:1672
+#: src/nano.c:1999 src/rcfile.c:1681
 #, c-format
 msgid "Requested tab size \"%s\" is invalid"
 msgstr "Pyydetty sarkaimen koko ”%s” ei kelpaa"
 
 #  puuttuu tai liian iso tai liian pieni
-#: src/nano.c:2076 src/rcfile.c:1617
+#: src/nano.c:2103 src/rcfile.c:1626
 #, c-format
 msgid "Requested fill size \"%s\" is invalid"
 msgstr "Pyydetty täyttöpituus ”%s” ei kelpaa"
 
-#: src/nano.c:2151
+#: src/nano.c:2178
 #, c-format
 msgid "Type '%s -h' for a list of available options.\n"
 msgstr "Komento ”%s -h” näyttää käytettävissä olevat valitsimet.\n"
 
-#: src/nano.c:2162
+#: src/nano.c:2189
 msgid "Standard output is not a terminal\n"
 msgstr "Vakiotuloste ei ole pääte\n"
 
-#: src/nano.c:2357
+#: src/nano.c:2387
 #, c-format
 msgid "Bad quoting regex \"%s\": %s\n"
 msgstr "Säännöllinen lauseke ”%s” ei kelpaa: %s\n"
 
-#: src/nano.c:2534
+#: src/nano.c:2569
 #, c-format
 msgid "Invalid search modifier '%c'"
 msgstr "Virheellinen hakumääre ”%c”"
 
-#: src/nano.c:2545
+#: src/nano.c:2580
 msgid "Empty search string"
 msgstr "Tyhjä hakuehto"
 
-#: src/nano.c:2554 src/search.c:804
+#: src/nano.c:2589 src/search.c:804
 msgid "Invalid line or column number"
 msgstr "Virheellinen rivi- tai sarakenumero"
 
-#: src/nano.c:2590
+#: src/nano.c:2625
 msgid "Invalid number\n"
 msgstr "Virheellinen lukuarvo\n"
 
-#: src/nano.c:2636
+#: src/nano.c:2671
 msgid "Standard input is not a terminal\n"
 msgstr "Vakiosyöte ei ole pääte\n"
 
-#: src/nano.c:2655
+#: src/nano.c:2690
 msgid "Can open just one file\n"
 msgstr "Voi avata vain yhden tiedoston\n"
 
-#: src/nano.c:2673
-msgid "Welcome to nano.  For basic help, type Ctrl+G."
-msgstr "Tervetuloa nanoon. Perusohjeen näkee näppäilemällä Ctrl+G."
+#: src/nano.c:2708
+msgid "Welcome to zu.  For basic help, type Ctrl+G."
+msgstr "Tervetuloa zu:hun. Perusohjeen näkee näppäilemällä Ctrl+G."
 
-#: src/nano.c:2720
+#: src/nano.c:2755
 msgid "Byte Order Mark"
 msgstr "Tavujärjestysmerkki"
 
 #. TRANSLATORS: For the next three strings, specify the starting letters
 #. * of the translations for "Yes"/"No"/"All".  The first letter of each of
 #. * these strings MUST be a single-byte letter; others may be multi-byte.
-#: src/prompt.c:665
+#: src/prompt.c:755
 msgid "Yy"
 msgstr "KkYy"
 
-#: src/prompt.c:666
+#: src/prompt.c:756
 msgid "Nn"
 msgstr "EeNn"
 
-#: src/prompt.c:667
+#: src/prompt.c:757
 msgid "Aa"
 msgstr "Aa"
 
-#: src/prompt.c:693
+#: src/prompt.c:783
 msgid "Yes"
 msgstr "Kyllä"
 
-#: src/prompt.c:697
+#: src/prompt.c:787
 msgid "No"
 msgstr "Ei"
 
-#: src/prompt.c:702
+#: src/prompt.c:792
 msgid "All"
 msgstr "Kaikki"
 
-#: src/rcfile.c:193
+#: src/rcfile.c:195
 #, c-format
 msgid "Mistakes in '%s'"
 msgstr "Virheitä tiedostossa ”%s”"
 
-#: src/rcfile.c:197
+#: src/rcfile.c:199
 msgid "Problems with history file"
 msgstr "Ongelmia historiatiedostossa"
 
-#: src/rcfile.c:201
+#: src/rcfile.c:203
 #, c-format
 msgid "Error in %s on line %zu: "
 msgstr "Virhe tiedostossa %s rivillä %zu: "
 
-#: src/rcfile.c:568
+#: src/rcfile.c:564
 #, c-format
 msgid "Argument '%s' has an unterminated \""
 msgstr "Argumentti ”%s” sisältää parittoman \"-merkin"
 
-#: src/rcfile.c:589 src/rcfile.c:599
+#: src/rcfile.c:585 src/rcfile.c:595
 msgid "Regex strings must begin and end with a \" character"
 msgstr "Säännöllisten lausekkeiden on alettava ja loputtava \"-merkillä"
 
-#: src/rcfile.c:604
+#: src/rcfile.c:600
 msgid "Empty regex string"
 msgstr "Tyhjä säännöllinen lauseke"
 
-#: src/rcfile.c:629 src/search.c:45
+#: src/rcfile.c:625 src/search.c:45
 #, c-format
 msgid "Bad regex \"%s\": %s"
 msgstr "Säännöllinen lauseke ”%s” ei kelpaa: %s"
 
-#: src/rcfile.c:649
+#: src/rcfile.c:645
 msgid "Missing syntax name"
 msgstr "Puuttuva syntaksin nimi"
 
-#: src/rcfile.c:657
+#: src/rcfile.c:653
 msgid "Unpaired quote in syntax name"
 msgstr "Pariton lainausmerkki syntaksin nimessä"
 
-#: src/rcfile.c:669
+#: src/rcfile.c:665
 msgid "The \"none\" syntax is reserved"
 msgstr "”none”-syntaksi on varattu"
 
-#: src/rcfile.c:700
+#: src/rcfile.c:696
 msgid "The \"default\" syntax does not accept extensions"
 msgstr "”default”-syntaksi ei hyväksy laajennoksia"
 
-#: src/rcfile.c:718
+#: src/rcfile.c:714
 #, c-format
 msgid "Syntax \"%s\" has no color commands"
 msgstr "Syntaksissa ”%s” ei ole värikomentoja"
 
-#: src/rcfile.c:751
+#: src/rcfile.c:747
 msgid "Missing key name"
 msgstr "Puuttuva näppäimen nimi"
 
-#: src/rcfile.c:768 src/rcfile.c:775
+#: src/rcfile.c:764 src/rcfile.c:771
 #, c-format
 msgid "Key name %s is invalid"
 msgstr "Näppäimen nimi %s ei kelpaa"
 
-#: src/rcfile.c:784
+#: src/rcfile.c:780
 msgid "Must specify a function to bind the key to"
 msgstr "On määriteltävä toiminto, johon näppäin sidotaan"
 
 #. TRANSLATORS: Do not translate the word "all".
-#: src/rcfile.c:795
+#: src/rcfile.c:791
 msgid "Must specify a menu (or \"all\") in which to bind/unbind the key"
 msgstr ""
 "On määriteltävä valikko (tai ”all”), johon/josta näppäin sidotaan/irrotetaan"
 
-#: src/rcfile.c:801
+#: src/rcfile.c:797
 #, c-format
 msgid "Unknown menu: %s"
 msgstr "Tuntematon valikko: %s"
 
-#: src/rcfile.c:858
+#: src/rcfile.c:854
 #, c-format
 msgid "Function '%s' does not exist in menu '%s'"
 msgstr "Valikossa ”%2$s” ei ole toimintoa”%1$s”"
 
-#: src/rcfile.c:868
+#: src/rcfile.c:864
 #, c-format
 msgid "Keystroke %s may not be rebound"
 msgstr "Näppäilyä ”%s” ei voi uudelleensitoa"
 
-#: src/rcfile.c:950 src/rcfile.c:1520
+#: src/rcfile.c:946 src/rcfile.c:1516
 #, c-format
 msgid "Command \"%s\" not understood"
 msgstr "Komentoa ”%s” ei ymmärretty"
 
-#: src/rcfile.c:978
+#: src/rcfile.c:974
 msgid "Path is too long"
 msgstr "Polku on liian pitkä"
 
-#: src/rcfile.c:992
+#: src/rcfile.c:988
 #, c-format
 msgid "Error expanding %s: %s"
 msgstr "Virhe lavennettaessa valitsinta %s: %s"
 
-#: src/rcfile.c:1062 src/rcfile.c:1073
+#: src/rcfile.c:1058 src/rcfile.c:1069
 #, c-format
 msgid "Color '%s' takes no prefix"
 msgstr "Värille ”%s” ei voi käyttää etuliitettä"
 
-#: src/rcfile.c:1081
+#: src/rcfile.c:1077
 #, c-format
 msgid "Color \"%s\" not understood"
 msgstr "Väriä ”%s” ei ymmärretty"
 
-#: src/rcfile.c:1097 src/rcfile.c:1108
+#: src/rcfile.c:1093 src/rcfile.c:1104
 msgid "An attribute requires a subsequent comma"
 msgstr "Attribuutti vaatii jälkeisen pilkun"
 
-#: src/rcfile.c:1152
+#: src/rcfile.c:1148
 msgid "Missing color name"
 msgstr "Puuttuva värin nimi"
 
-#: src/rcfile.c:1163 src/rcfile.c:1263
+#: src/rcfile.c:1159 src/rcfile.c:1259
 #, c-format
 msgid "Missing regex string after '%s' command"
 msgstr "”%s”-komennon perästä puuttuu säännöllinen lauseke"
 
-#: src/rcfile.c:1189
+#: src/rcfile.c:1185
 msgid "\"start=\" requires a corresponding \"end=\""
 msgstr "”start=” vaatii vastaavan ”end=”:n"
 
-#: src/rcfile.c:1252 src/rcfile.c:1501
+#: src/rcfile.c:1248 src/rcfile.c:1497
 #, c-format
 msgid "A '%s' command requires a preceding 'syntax' command"
 msgstr "”%s”-komento vaatii edeltävän ”syntax”-komennon"
 
-#: src/rcfile.c:1258
+#: src/rcfile.c:1254
 #, c-format
 msgid "The \"default\" syntax does not accept '%s' regexes"
 msgstr "”default”-syntaksi ei hyväksy ”%s”-tyyppisiä säännöllisiä lausekkeita"
 
-#: src/rcfile.c:1305
+#: src/rcfile.c:1301
 #, c-format
 msgid "Missing argument after '%s'"
 msgstr "Argumentti puuttuu ”%s”-komennon jäljestä"
 
-#: src/rcfile.c:1315
+#: src/rcfile.c:1311
 #, c-format
 msgid "Argument of '%s' lacks closing \""
 msgstr "”%s”-komennon argumentti sisältää parittoman \"-merkin"
 
-#: src/rcfile.c:1365
+#: src/rcfile.c:1361
 #, c-format
 msgid "No key is bound to function '%s' in menu '%s'.  Exiting.\n"
 msgstr "”%s”-funktioon ei ole sidottu näppäintä ”%s”-valikossa. Poistutaan.\n"
 
-#: src/rcfile.c:1367
-msgid ""
-"If needed, use nano with the -I option to adjust your nanorc settings.\n"
+#: src/rcfile.c:1363
+msgid "If needed, use zu with the -I option to adjust your zurc settings.\n"
 msgstr ""
-"Käytä tarvittaessa nanoa valitsimella -I nanorc:n asetusten säätämiseksi.\n"
+"Käytä tarvittaessa zu:ta valitsimella -I zurc:n asetusten säätämiseksi.\n"
 
-#: src/rcfile.c:1434
+#: src/rcfile.c:1430
 #, c-format
 msgid "Could not find syntax \"%s\" to extend"
 msgstr "Syntaksia ”%s” ei löytynyt laajennettavaksi"
 
-#: src/rcfile.c:1491
+#: src/rcfile.c:1487
 #, c-format
 msgid "Command \"%s\" not allowed in included file"
 msgstr "Komentoa ”%s” ei sallita sisällytetyssä tiedostossa"
 
-#: src/rcfile.c:1532
+#: src/rcfile.c:1528
 msgid "Missing option"
 msgstr "Puuttuva valitsin"
 
-#: src/rcfile.c:1546
+#: src/rcfile.c:1542
 #, c-format
 msgid "Unknown option: %s"
 msgstr "Tuntematon valitsin: ”%s”"
 
-#: src/rcfile.c:1561
+#: src/rcfile.c:1557
 #, c-format
 msgid "Cannot unset option \"%s\""
 msgstr "Valitsinta ”%s” ei voi kumota"
 
-#: src/rcfile.c:1566
+#: src/rcfile.c:1562
 #, c-format
 msgid "Option \"%s\" requires an argument"
 msgstr "Valitsin ”%s” vaatii argumentin"
 
-#: src/rcfile.c:1578
+#: src/rcfile.c:1574
 msgid "Argument is not a valid multibyte string"
 msgstr "Argumentti ei ole kelvollinen monitavumerkkijono"
 
-#: src/rcfile.c:1625 src/rcfile.c:1643 src/rcfile.c:1648
+#: src/rcfile.c:1608
+#, c-format
+msgid "Requested Argon2 memory \"%s\" is invalid"
+msgstr ""
+
+#: src/rcfile.c:1614
+#, c-format
+msgid "Requested number of Argon2 passes \"%s\" is invalid"
+msgstr ""
+
+#: src/rcfile.c:1634 src/rcfile.c:1652 src/rcfile.c:1657
 msgid "Non-blank characters required"
 msgstr "Ei-tyhjemerkkejä vaadittu"
 
-#: src/rcfile.c:1627
+#: src/rcfile.c:1636
 msgid "Even number of characters required"
 msgstr "Vaaditaan parillinen määrä merkkejä"
 
-#: src/rcfile.c:1632
+#: src/rcfile.c:1641
 msgid "Two single-column characters required"
 msgstr "Kaksi yksisarakkeista merkkiä vaaditaan"
 
-#: src/rcfile.c:1723
+#: src/rcfile.c:1732
 msgid "Specified rcfile does not exist\n"
 msgstr "Määritelty rcfile puuttuu\n"
 
-#: src/rcfile.c:1742
+#: src/rcfile.c:1751
 msgid "I can't find my home directory!  Wah!"
 msgstr "Kotihakemisto on hukassa! Vää!"
 
@@ -2856,6 +2848,11 @@ msgstr "Putken puskurin kokoa ei saatu selville"
 msgid "Error reading pipe: %s"
 msgstr "Virhe luettaessa putkea: %s"
 
+#: src/text.c:2570 src/text.c:2983
+#, c-format
+msgid "Error writing temp file: %s"
+msgstr "Virhe kirjoitettaessa tilapäistiedostoa: %s"
+
 #: src/text.c:2627
 msgid "No linter is defined for this type of file"
 msgstr "Tämäntyyppiselle tiedostolle ei ole määritelty tarkastinta"
@@ -2947,120 +2944,116 @@ msgstr "Ei enempää osumia"
 msgid "No matches"
 msgstr "Ei vastaavaavuuksia"
 
-#: src/utils.c:288 src/utils.c:299
-msgid "Nano is out of memory!\n"
-msgstr "Nanolta loppui muisti!\n"
-
-#: src/winio.c:93
+#: src/winio.c:117
 msgid "Recording a macro..."
 msgstr "Nauhoitetaan makroa..."
 
-#: src/winio.c:103
+#: src/winio.c:127
 msgid "Stopped recording"
 msgstr "Lopetettiin nauhoitus"
 
-#: src/winio.c:123
+#: src/winio.c:147
 msgid "Cannot run macro while recording"
 msgstr "Makroa ei voi suorittaa nauhoituksen aikana"
 
-#: src/winio.c:129
+#: src/winio.c:153
 msgid "Macro is empty"
 msgstr "Makro on tyhjä"
 
-#: src/winio.c:144
+#: src/winio.c:168
 msgid "Too much input at once\n"
 msgstr "Liikaa syötettä kerralla\n"
 
-#: src/winio.c:257
+#: src/winio.c:281
 msgid "Too many errors from stdin\n"
 msgstr "Liikaa virheitä vakiosyötteestä\n"
 
 #. TRANSLATORS: This is shown while a six-digit hexadecimal
 #. * Unicode character code (%s) is being typed in.
-#: src/winio.c:1421
+#: src/winio.c:1477
 #, c-format
 msgid "Unicode Input: %s"
 msgstr "Unicode-syöte: %s"
 
 #. TRANSLATORS: The next five are "labels" in the title bar.
-#: src/winio.c:2035
+#: src/winio.c:2091
 msgid "Linting --"
 msgstr "Tarkastetaan --"
 
-#: src/winio.c:2041
+#: src/winio.c:2097
 msgid "DIR:"
 msgstr "HAKEMISTO:"
 
-#: src/winio.c:2061
+#: src/winio.c:2117
 msgid "View"
 msgstr "Näkymä"
 
-#: src/winio.c:2067 src/winio.c:2071
+#: src/winio.c:2123 src/winio.c:2127
 msgid "Modified"
 msgstr "Muokattu"
 
-#: src/winio.c:2069
+#: src/winio.c:2125
 msgid "Restricted"
 msgstr "Rajoitettu"
 
-#: src/winio.c:2166
+#: src/winio.c:2222
 msgid "(nameless)"
 msgstr "(nimetön)"
 
-#: src/winio.c:2200
+#: src/winio.c:2256
 #, c-format
 msgid " (%zu line)"
 msgid_plural " (%zu lines)"
 msgstr[0] " (%zu rivi)"
 msgstr[1] " (%zu riviä)"
 
-#: src/winio.c:2202
+#: src/winio.c:2258
 #, c-format
 msgid " (%zu line, %s)"
 msgid_plural " (%zu lines, %s)"
 msgstr[0] " (%zu rivi, %s)"
 msgstr[1] " (%zu riviä, %s)"
 
-#: src/winio.c:3511
+#: src/winio.c:3567
 #, c-format
 msgid "line %*zd/%zd (%2d%%), col %2zu/%2zu (%3d%%), char %*zu/%zu (%2d%%)"
 msgstr ""
 "rivi %*zd/%zd (%2d %%), sarake %2zu/%2zu (%3d %%), merkki %*zu/%zu (%2d %%)"
 
-#: src/winio.c:3665
+#: src/winio.c:3721
 msgid "The nano text editor"
 msgstr "Nano-tekstieditori"
 
-#: src/winio.c:3666
+#: src/winio.c:3722
 msgid "version"
 msgstr "versio"
 
-#: src/winio.c:3667
+#: src/winio.c:3723
 msgid "Brought to you by:"
 msgstr "Tehneet:"
 
-#: src/winio.c:3668
+#: src/winio.c:3724
 msgid "Special thanks to:"
 msgstr "Erityiset kiitokset:"
 
-#: src/winio.c:3669
+#: src/winio.c:3725
 msgid "The Free Software Foundation"
 msgstr "Free Software Foundationille"
 
-#: src/winio.c:3670
+#: src/winio.c:3726
 msgid "the many translators and the TP"
 msgstr "lukuisille kielenkääntäjille ja Translation Projectille"
 
 #  Special thanks to: (nimiä) For ncurses: (nimiä)
-#: src/winio.c:3671
+#: src/winio.c:3727
 msgid "For ncurses:"
 msgstr "Ncursesista:"
 
-#: src/winio.c:3672
+#: src/winio.c:3728
 msgid "and anyone else we forgot..."
 msgstr "ja kaikille muille, jotka unohdimme..."
 
-#: src/winio.c:3673
+#: src/winio.c:3729
 msgid "Thank you for using nano!"
 msgstr "Kiitos nanon käyttämisestä!"
 

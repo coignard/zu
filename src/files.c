@@ -27,6 +27,7 @@
 #ifdef HAVE_PWD_H
 #include <pwd.h>
 #endif
+#include <sodium.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/wait.h>
@@ -81,6 +82,7 @@ void make_new_buffer(void)
 
 	openfile->totsize = 0;
 	openfile->modified = FALSE;
+	openfile->key = NULL;
 #ifdef ENABLE_WRAPPING
 	openfile->spillage_line = NULL;
 #endif
@@ -93,6 +95,7 @@ void make_new_buffer(void)
 	openfile->undotop = NULL;
 	openfile->current_undo = NULL;
 	openfile->last_saved = NULL;
+	openfile->key_changed = FALSE;
 	openfile->last_action = OTHER;
 
 	openfile->statinfo = NULL;
@@ -207,7 +210,7 @@ bool write_lockfile(const char *lockfilename, const char *filename, bool modifie
 	lockdata[0] = 0x62;
 	lockdata[1] = 0x30;
 	/* It's fine to overwrite byte 12 with the \0 as it is 0x00 anyway. */
-	snprintf(&lockdata[2], 11, "nano %s", VERSION);
+	snprintf(&lockdata[2], 11, "zu %s", VERSION);
 	lockdata[24] = mypid % 256;
 	lockdata[25] = (mypid / 256) % 256;
 	lockdata[26] = (mypid / (256 * 256)) % 256;
@@ -379,9 +382,52 @@ bool has_valid_path(const char *filename)
 	return validity;
 }
 
+/* Close the buffer that was just made, as it did not get opened after all. */
+static void close_new_buffer(void)
+{
+#ifndef NANO_TINY
+	if (openfile->lock_filename)
+		delete_lockfile(openfile->lock_filename);
+#endif
+#ifdef ENABLE_MULTIBUFFER
+	close_buffer();
+#else
+	/* Without multiple buffers, this is the only one. */
+	free(openfile->filename);
+	free_lines(openfile->filetop);
+#ifndef NANO_TINY
+	free(openfile->statinfo);
+	free(openfile->lock_filename);
+	discard_until(NULL);
+#endif
+	sodium_free(openfile->key);
+	free(openfile);
+	openfile = NULL;
+#endif
+}
+
+/* Ask twice for a new password for the buffer that was just made, when it did
+ * not get a key from an encrypted file, so that the buffer can be saved at any
+ * time -- also in an emergency.  But not in view mode, where nothing can be
+ * changed.  When the user cancels, close the buffer and return FALSE. */
+bool give_key_to_new_buffer(const char *name)
+{
+	if (openfile->key || ISSET(VIEW_MODE) || change_key(name))
+		return TRUE;
+
+	declined_to_open = TRUE;
+	close_new_buffer();
+	statusbar(_("Cancelled"));
+
+	return FALSE;
+}
+
 /* This does one of three things.  If the filename is "", it just creates
  * a new empty buffer.  When the filename is not empty, it reads that file
- * into a new buffer when requested, otherwise into the existing buffer. */
+ * into a new buffer when requested, otherwise into the existing buffer.
+ * A new buffer gets a key from its encrypted file or else a new password;
+ * when the file cannot be opened or the user gives no password, there is
+ * no new buffer and FALSE is returned. */
 bool open_buffer(const char *filename, bool new_one)
 {
 	char *realname;
@@ -443,9 +489,8 @@ bool open_buffer(const char *filename, bool new_one)
 
 				/* When not overriding an existing lock, discard the buffer. */
 				if (thelocksname == SKIPTHISFILE) {
-#ifdef ENABLE_MULTIBUFFER
-					close_buffer();
-#endif
+					declined_to_open = TRUE;
+					close_new_buffer();
 					free(realname);
 					return FALSE;
 				} else
@@ -458,6 +503,28 @@ bool open_buffer(const char *filename, bool new_one)
 	/* If we have a filename and are not in NOREAD mode, open the file. */
 	if (*filename && !ISSET(NOREAD_MODE))
 		descriptor = open_file(realname, new_one, &f);
+
+	if (new_one) {
+		/* A file that could not be opened does not get an empty buffer
+		 * instead, as such a buffer would need a new password. */
+		if (descriptor < 0) {
+			close_new_buffer();
+			free(realname);
+			return FALSE;
+		}
+
+		/* Without the key of an encrypted file, ask for a new password. */
+		if (!give_key_to_new_buffer(realname)) {
+			if (descriptor > 0)
+				fclose(f);
+			free(realname);
+			return FALSE;
+		}
+
+		/* Say it only now, as the password prompt would have wiped it. */
+		if (descriptor == 0 && *filename && !ISSET(NOREAD_MODE))
+			statusline(REMARK, _("New File"));
+	}
 
 	/* If we've successfully opened an existing file, read it in. */
 	if (descriptor > 0) {
@@ -616,6 +683,7 @@ void close_buffer(void)
 	discard_until(NULL);
 #endif
 	free(orphan->errormessage);
+	sodium_free(orphan->key);
 
 	openfile = orphan->prev;
 	if (openfile == orphan)
@@ -827,9 +895,69 @@ void read_file(FILE *f, int fd, const char *filename, bool undoable)
 #endif
 }
 
-/* Open the file with the given name.  If the file does not exist, display
- * "New File" if new_one is TRUE, and say "File not found" otherwise.
- * Return 0 if we say "New File", -1 upon failure, and the obtained file
+/* Read the given encrypted file, and ask for its password until the password
+ * fits or the user cancels.  Return a stream with the plaintext, or NULL. */
+static FILE *open_encrypted(int fd, const char *filename, bool new_one)
+{
+	struct stat info;
+	unsigned char *data, *key;
+	size_t size, length = 0;
+	ssize_t got = 1;
+	char *password;
+	FILE *stream = NULL;
+
+	if (fstat(fd, &info) < 0)
+		return NULL;
+
+	size = info.st_size;
+	data = nmalloc(size);
+
+	while (length < size && (got = read(fd, data + length, size - length)) > 0)
+		length += got;
+
+	if (got < 0 || !has_valid_header(data, length)) {
+		if (got >= 0)
+			errno = EBADMSG;
+		free(data);
+		return NULL;
+	}
+
+	while (stream == NULL && (password = get_password(_("Password for %s"), tail(filename)))) {
+		key = derive_key(password, data);
+		sodium_free(password);
+
+		if (key == NULL) {
+			free(data);
+			errno = ENOMEM;
+			return NULL;
+		}
+
+		stream = decrypted_stream(fd, data, length, key);
+
+		if (stream == NULL)
+			warn_and_briefly_pause(_("Wrong password"));
+		else if (new_one) {
+			openfile->key = key;
+			memcpy(openfile->header, data, HEADER_SIZE);
+			key = NULL;
+		}
+
+		sodium_free(key);
+	}
+
+	free(data);
+
+	if (stream == NULL) {
+		declined_to_open = TRUE;
+		errno = ECANCELED;
+	}
+
+	return stream;
+}
+
+/* Open the file with the given name.  If the file does not exist, return 0
+ * if new_one is TRUE (the caller then says "New File"), and say "File not
+ * found" otherwise.  Return -1 upon failure, and the obtained file
  * descriptor otherwise.  The opened filestream is returned in *f. */
 int open_file(const char *filename, bool new_one, FILE **f)
 {
@@ -845,10 +973,9 @@ int open_file(const char *filename, bool new_one, FILE **f)
 	if (stat(full_filename, &fileinfo) < 0) {
 		free(full_filename);
 
-		if (new_one) {
-			statusline(REMARK, _("New File"));
+		if (new_one)
 			return 0;
-		} else {
+		else {
 			statusline(ALERT, _("File \"%s\" not found"), filename);
 			return -1;
 		}
@@ -877,7 +1004,7 @@ int open_file(const char *filename, bool new_one, FILE **f)
 			statusline(ALERT, _("Error reading %s: %s"), filename, strerror(errno));
 	} else {
 		/* The file is A-OK.  Associate a stream with it. */
-		*f = fdopen(fd, "rb");
+		*f = is_encrypted(fd) ? open_encrypted(fd, filename, new_one) : fdopen(fd, "rb");
 
 		if (*f == NULL) {
 			statusline(ALERT, _("Error reading %s: %s"), filename, strerror(errno));
@@ -929,10 +1056,6 @@ char *get_next_filename(const char *name, const char *suffix)
 #ifndef NANO_TINY
 static pid_t pid_of_command = -1;
 		/* The PID of a forked process -- needed when wanting to abort it. */
-static pid_t pid_of_sender = -1;
-		/* The PID of the process that pipes data to the above process. */
-static bool should_pipe = FALSE;
-		/* Whether we are piping data to the external command. */
 
 /* Send an unconditional kill signal to the running external command. */
 void cancel_the_command(int signal)
@@ -940,57 +1063,22 @@ void cancel_the_command(int signal)
 #ifdef SIGKILL
 	if (pid_of_command > 0)
 		kill(pid_of_command, SIGKILL);
-	if (should_pipe && pid_of_sender > 0)
-		kill(pid_of_sender, SIGKILL);
 #endif
 }
 
-/* Send the text that starts at the given line to file descriptor fd. */
-void send_data(const linestruct *line, int fd)
-{
-	FILE *tube = fdopen(fd, "w");
-
-	if (tube == NULL)
-		exit(4);
-
-	/* Send each line, except a final empty line. */
-	while (line && (line->next || line->data[0])) {
-		size_t length = recode_LF_to_NUL(line->data);
-
-		if (fwrite(line->data, 1, length, tube) < length)
-			exit(5);
-
-		if (line->next && putc('\n', tube) == EOF)
-			exit(6);
-
-		line = line->next;
-	}
-
-	fclose(tube);
-}
-
-/* Execute the given command in a shell. */
+/* Execute the given command in a shell.  No text gets sent to it. */
 void execute_command(const char *command)
 {
 #if defined(HAVE_FORK) && defined(HAVE_PIPE) && defined(HAVE_WAITPID)
-	int from_fd[2], to_fd[2];
-		/* The pipes through which text will be written and read. */
+	int from_fd[2];
+		/* The pipe through which the output of the command will be read. */
 	struct sigaction oldaction, newaction = {{0}};
 		/* Original and temporary handlers for SIGINT. */
-	ssize_t was_lineno = (openfile->mark ? 0 : openfile->current->lineno);
-	int command_status, sender_status;
-	bool capture_output = TRUE;
+	int command_status;
 	FILE *stream;
 
-	should_pipe = (command[0] == '|');
-
-	/* Two leading pipe symbols mean: let the output go to the terminal. */
-	if (should_pipe && command[1] == '|')
-		capture_output = FALSE;
-
-	/* Create a pipe to read the command's output from, and, if needed,
-	 * a pipe to feed the command's input through. */
-	if (pipe(from_fd) < 0 || (should_pipe && pipe(to_fd) < 0)) {
+	/* Create a pipe to read the command's output from. */
+	if (pipe(from_fd) < 0) {
 		statusline(ALERT, _("Could not create pipe: %s"), strerror(errno));
 		return;
 	}
@@ -1006,23 +1094,13 @@ void execute_command(const char *command)
 		close(from_fd[0]);
 
 		/* Connect the write end of the output pipe to the process' output streams. */
-		if (capture_output && dup2(from_fd[1], STDOUT_FILENO) < 0)
+		if (dup2(from_fd[1], STDOUT_FILENO) < 0)
 			exit(3);
 		if (dup2(from_fd[1], STDERR_FILENO) < 0)
 			exit(4);
 
-		/* If the parent sends text, connect the read end of the
-		 * feeding pipe to the child's input stream. */
-		if (should_pipe) {
-			if (dup2(to_fd[0], STDIN_FILENO) < 0)
-				exit(5);
-			close(from_fd[1]);
-			close(to_fd[1]);
-		}
-
 		/* Run the given command inside the preferred shell. */
-		execl(theshell, tail(theshell), "-c", should_pipe ? capture_output ?
-										&command[1] : &command[2] : command, NULL);
+		execl(theshell, tail(theshell), "-c", command, NULL);
 
 		/* If the exec call returns, there was an error. */
 		exit(6);
@@ -1039,56 +1117,6 @@ void execute_command(const char *command)
 
 	statusbar(_("Executing..."));
 
-	/* If the command starts with "|", pipe buffer or region to the command. */
-	if (should_pipe) {
-		linestruct *was_cutbuffer = cutbuffer;
-		bool whole_buffer = FALSE;
-
-		cutbuffer = NULL;
-
-#ifdef ENABLE_MULTIBUFFER
-		if (ISSET(NEW_BUFFER)) {
-			openfile = openfile->prev;
-			if (openfile->mark)
-				copy_marked_region();
-			else
-				whole_buffer = TRUE;
-		} else
-#endif
-		{
-			/* TRANSLATORS: This one goes with Undid/Redid messages. */
-			add_undo(COUPLE_BEGIN, N_("filtering"));
-			if (openfile->mark == NULL) {
-				openfile->current = openfile->filetop;
-				openfile->current_x = 0;
-			}
-			add_undo(CUT, NULL);
-			do_snip(openfile->mark != NULL, openfile->mark == NULL, FALSE);
-			if (openfile->filetop->next == NULL)
-				openfile->filetop->has_anchor = FALSE;
-			update_undo(CUT);
-		}
-
-		/* Create a separate process for piping the data to the command. */
-		if ((pid_of_sender = fork()) == 0) {
-			send_data(whole_buffer ? openfile->filetop : cutbuffer, to_fd[1]);
-			exit(0);
-		}
-
-		if (pid_of_sender < 0)
-			statusline(ALERT, _("Could not fork: %s"), strerror(errno));
-
-		close(to_fd[0]);
-		close(to_fd[1]);
-
-#ifdef ENABLE_MULTIBUFFER
-		if (ISSET(NEW_BUFFER))
-			openfile = openfile->next;
-#endif
-		free_lines(cutbuffer);
-		cutbuffer = was_cutbuffer;
-	}
-
 	/* Re-enable interpretation of the special control keys so that we get
 	 * SIGINT when Ctrl-C is pressed. */
 	enable_kb_interrupt();
@@ -1104,16 +1132,8 @@ void execute_command(const char *command)
 	else
 		read_file(stream, 0, "pipe", TRUE);
 
-	if (should_pipe && !ISSET(NEW_BUFFER)) {
-		if (was_lineno)
-			goto_line_posx(was_lineno, 0);
-		add_undo(COUPLE_END, N_("filtering"));
-	}
-
-	/* Wait for the external command (and possibly data sender) to terminate. */
+	/* Wait for the external command to terminate. */
 	waitpid(pid_of_command, &command_status, 0);
-	if (should_pipe && pid_of_sender > 0)
-		waitpid(pid_of_sender, &sender_status, 0);
 
 	/* If the command failed, show what the shell reported. */
 	if (!WIFEXITED(command_status) || WEXITSTATUS(command_status))
@@ -1121,9 +1141,6 @@ void execute_command(const char *command)
 							_("Error: %s"), openfile->current->prev &&
 							strstr(openfile->current->prev->data, ": ") ?
 							strstr(openfile->current->prev->data, ": ") + 2 : "---");
-	else if (should_pipe && pid_of_sender > 0 &&
-				(!WIFEXITED(sender_status) || WEXITSTATUS(sender_status)))
-		statusline(ALERT, _("Piping failed"));
 
 	/* If there was an error, undo and discard what the command did. */
 	if (lastmessage == ALERT) {
@@ -1242,11 +1259,6 @@ void insert_a_file_or(bool execute)
 				execute = !execute;
 				continue;
 			}
-			if (function == flip_pipe) {
-				add_or_remove_pipe_symbol_from_answer();
-				given = mallocstrcpy(given, answer);
-				continue;
-			}
 #endif
 #ifdef ENABLE_BROWSER
 			if (function == to_files) {
@@ -1266,11 +1278,17 @@ void insert_a_file_or(bool execute)
 				continue;
 
 #ifndef NANO_TINY
+			if (execute && *answer == '|') {
+				statusline(ALERT, _("Piping is disabled"));
+				break;
+			}
+
 			if (execute) {
 #ifdef ENABLE_MULTIBUFFER
-				/* When in multibuffer mode, first open a blank buffer. */
-				if (ISSET(NEW_BUFFER))
-					open_buffer("", TRUE);
+				/* When in multibuffer mode, first open a blank buffer --
+				 * when the user gives it a password. */
+				if (ISSET(NEW_BUFFER) && !open_buffer("", TRUE))
+					break;
 #endif
 				/* If the command is not empty, execute it and read its output
 				 * into the buffer, and add the command to the history list. */
@@ -1293,8 +1311,10 @@ void insert_a_file_or(bool execute)
 #endif
 			} else
 #endif /* !NANO_TINY */
-				/* Read the file into either current buffer or new buffer. */
-				open_buffer(answer, ISSET(NEW_BUFFER));
+				/* Read the file into either current buffer or new buffer.
+				 * When no new buffer got opened, the current one is as it was. */
+				if (!open_buffer(answer, ISSET(NEW_BUFFER)) && ISSET(NEW_BUFFER))
+					break;
 
 #ifdef ENABLE_MULTIBUFFER
 			if (ISSET(NEW_BUFFER)) {
@@ -1441,7 +1461,7 @@ char *safe_tempfile(FILE **stream)
 		extension = openfile->filename + strlen(openfile->filename);
 
 	tempfile_name = nrealloc(tempdir, strlen(tempdir) + 12 + strlen(extension));
-	strcat(tempfile_name, "nano.XXXXXX");
+	strcat(tempfile_name, "zu.XXXXXX");
 	strcat(tempfile_name, extension);
 
 	descriptor = mkstemps(tempfile_name, strlen(extension));
@@ -1706,27 +1726,166 @@ bool make_backup_of(char *realname, struct stat fileinfo)
 	statusline(HUSH, _("Cannot make backup: %s"), strerror(errno));
 	return FALSE;
 }
+
+/* Return TRUE when the given file starts like an encrypted file. */
+static bool holds_ciphertext(const char *name)
+{
+	int fd = open(name, O_RDONLY);
+	bool encrypted = (fd >= 0 && is_encrypted(fd));
+
+	if (fd >= 0)
+		close(fd);
+
+	return encrypted;
+}
 #endif /* !NANO_TINY */
 
+/* Ask twice for a new password (naming the given file, if any), and derive
+ * from it a new key for the current buffer.  Return FALSE when the user
+ * cancels or gives an empty password, or when there is not enough memory
+ * for deriving the key. */
+bool change_key(const char *name)
+{
+	unsigned char header[HEADER_SIZE], *key;
+	char *password, *repeated;
+
+	while (TRUE) {
+		if (*name)
+			password = get_password(_("New password for %s"), tail(name));
+		else
+			password = get_password(_("New password"));
+		repeated = (password && *password) ? get_password(_("Repeat password")) : NULL;
+
+		if (repeated == NULL) {
+			sodium_free(password);
+			return FALSE;
+		}
+
+		if (strcmp(password, repeated) == 0)
+			break;
+
+		warn_and_briefly_pause(_("Passwords differ"));
+		sodium_free(password);
+		sodium_free(repeated);
+	}
+
+	make_header(header);
+	key = derive_key(password, header);
+
+	sodium_free(password);
+	sodium_free(repeated);
+
+	if (key == NULL) {
+		warn_and_briefly_pause(strerror(ENOMEM));
+		return FALSE;
+	}
+
+	sodium_free(openfile->key);
+	openfile->key = key;
+	memcpy(openfile->header, header, HEADER_SIZE);
+
+	return TRUE;
+}
+
+/* Sync the directory that holds the given file, so that the entry of the file
+ * survives a crash -- where the system can sync a directory. */
+static void sync_directory_of(const char *filename)
+{
+	char *dirname = copy_of(filename);
+	char *slash = strrchr(dirname, '/');
+	int fd;
+
+	if (slash)
+		slash[1] = '\0';
+
+	fd = open(slash ? dirname : ".", O_RDONLY);
+
+	if (fd >= 0) {
+		fsync(fd);
+		close(fd);
+	}
+
+	free(dirname);
+}
+
+/* Return the number of bytes that writing out the current buffer amounts to:
+ * the lines, plus a line break after each line but the last. */
+static size_t size_of_text(void)
+{
+	linestruct *line = openfile->filetop;
+	size_t size = 0;
+
+	while (line != NULL) {
+		size += strlen(line->data);
+		line = line->next;
+#ifndef NANO_TINY
+		if (line != NULL && openfile->fmt == DOS_FILE)
+			size++;
+#endif
+		if (line != NULL)
+			size++;
+	}
+
+	return size;
+}
+
+/* Create a spare file for the full text of the given file: beside it, under
+ * the name that an emergency file would get, or else in the home directory.
+ * Return its descriptor and (in *sparename) its name, or else -1, with errno
+ * set by the attempt beside the file. */
+static int make_spare_file(const char *realname, char **sparename)
+{
+	int spare = -1, errnumber = EEXIST;
+
+	*sparename = get_next_filename(realname, ".save");
+
+	if (**sparename != '\0') {
+		spare = open(*sparename, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR|S_IWUSR);
+		errnumber = errno;
+	}
+
+	if (spare < 0) {
+		get_homedir();
+
+		if (homedir != NULL) {
+			char *elsewhere = nmalloc(strlen(homedir) + strlen(tail(realname)) + 2);
+
+			sprintf(elsewhere, "%s/%s", homedir, tail(realname));
+			free(*sparename);
+			*sparename = get_next_filename(elsewhere, ".save");
+			free(elsewhere);
+
+			if (**sparename != '\0')
+				spare = open(*sparename, O_WRONLY | O_CREAT | O_EXCL, S_IRUSR|S_IWUSR);
+		}
+	}
+
+	if (spare >= 0)
+		sync_directory_of(*sparename);
+	else
+		errno = errnumber;
+
+	return spare;
+}
+
 /* Write the current buffer to disk.  If `thefile` isn't NULL, it is
- * an already-open temporary file.  If `method` is APPEND or PREPEND,
- * append or prepend to the given file, instead of overwriting it.
- * If `annotate` is TRUE for writing a normal file, then set filename
- * and stat info.  Return TRUE on success, and FALSE otherwise. */
+ * an already-open temporary file.  If `annotate` is TRUE for writing
+ * a normal file, then set filename and stat info.  Return TRUE on
+ * success, and FALSE otherwise. */
 bool write_file(const char *name, FILE *thefile, writing_type method, bool annotate)
 {
-#ifndef NANO_TINY
-	bool is_existing_file;
+	bool is_existing_file = FALSE;
 		/* Becomes TRUE when the file is non-temporary and exists. */
 	struct stat fileinfo;
 		/* The status fields filled in by statting the file. */
-#endif
 	char *realname = expand_leading_tilde(name);
 		/* The filename after tilde expansion. */
-	int descriptor = 0;
-		/* The descriptor that gets assigned when opening the file. */
-	char *tempname = NULL;
-		/* The name of the temporary file we use when prepending. */
+	char *sparename = NULL;
+		/* The name of the file that gets the full text first. */
+	int descriptor = 0, spare = -1;
+		/* The descriptors of the file and of the spare file, if any. */
+	bool touched = FALSE;
+		/* Becomes TRUE as soon as the file itself gets overwritten. */
 	linestruct *line = openfile->filetop;
 		/* An iterator for moving through the lines of the buffer. */
 	size_t lineswritten = 0;
@@ -1742,58 +1901,25 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 		goto cleanup_and_exit;
 	}
 #endif
-#ifndef NANO_TINY
 	/* Check whether the file (at the end of the symlink) exists. */
 	is_existing_file = normal && stat(realname, &fileinfo) == 0;
 
-	/* Make a backup only for a file that exists and is a regular file. */
-	if (ISSET(MAKE_BACKUP) && is_existing_file && !S_ISFIFO(fileinfo.st_mode))
+#ifndef NANO_TINY
+	/* Make a backup only for an encrypted file that exists and is a regular file. */
+	if (ISSET(MAKE_BACKUP) && is_existing_file && !S_ISFIFO(fileinfo.st_mode) &&
+										holds_ciphertext(realname))
 		if (!make_backup_of(realname, fileinfo))
 			goto cleanup_and_exit;
-
-	/* When prepending, first copy the existing file to a temporary file. */
-	if (method == PREPEND) {
-		FILE *source, *target;
-		int verdict = 5;
-
-		if (is_existing_file && S_ISFIFO(fileinfo.st_mode)) {
-			statusline(ALERT, _("Error writing %s: %s"), realname, "FIFO");
-			goto cleanup_and_exit;
-		}
-
-		source = fopen(realname, "rb");
-
-		if (source == NULL) {
-			statusline(ALERT, _("Error reading %s: %s"), realname, strerror(errno));
-			goto cleanup_and_exit;
-		}
-
-		tempname = safe_tempfile(&target);
-
-		if (tempname)
-			verdict = copy_file(source, target, TRUE);
-		else
-			fclose(source);
-
-		if (verdict < 0) {
-			statusline(ALERT, _("Error reading %s: %s"), realname, strerror(errno));
-			unlink(tempname);
-			goto cleanup_and_exit;
-		} else if (verdict > 0) {
-			statusline(ALERT, _("Error writing temp file: %s"), strerror(errno));
-			unlink(tempname);
-			goto cleanup_and_exit;
-		}
-	}
 
 	if (is_existing_file && S_ISFIFO(fileinfo.st_mode))
 		statusbar(_("Writing to FIFO..."));
 #endif /* !NANO_TINY */
 
 	/* When it's not a temporary file, this is where we open or create it.
-	 * For an emergency file, access is restricted to just the owner. */
+	 * For a new file, access is restricted to just the owner: whoever can
+	 * read it can try passwords on it. */
 	if (thefile == NULL) {
-		mode_t permissions = (normal ? RW_FOR_ALL : S_IRUSR|S_IWUSR);
+		mode_t permissions = S_IRUSR|S_IWUSR;
 
 #ifndef NANO_TINY
 		block_sigwinch(TRUE);
@@ -1801,9 +1927,10 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 			install_handler_for_Ctrl_C();
 #endif
 
-		/* Now open the file.  Use O_EXCL for an emergency file. */
-		descriptor = open(realname, O_WRONLY | O_CREAT | ((method == APPEND) ?
-					O_APPEND : (normal ? O_TRUNC : O_EXCL)), permissions);
+		/* Now open the file.  Use O_EXCL for an emergency file.  Do not
+		 * truncate the file: as half an encrypted file is unreadable, it
+		 * gets overwritten only once its new text is complete elsewhere. */
+		descriptor = open(realname, O_WRONLY | O_CREAT | (normal ? 0 : O_EXCL), permissions);
 
 #ifndef NANO_TINY
 		if (normal)
@@ -1817,18 +1944,47 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 				statusline(ALERT, _("Interrupted"));
 			else
 				statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errno));
-#ifndef NANO_TINY
-			if (tempname)
-				unlink(tempname);
-#endif
 			goto cleanup_and_exit;
 		}
 
-		thefile = fdopen(descriptor, (method == APPEND) ? "ab" : "wb");
+		/* An existing regular file is overwritten only after the full text
+		 * has been written to a spare file: beside it, or else in the home
+		 * directory.  When no spare file can be made -- and in restricted
+		 * mode, which writes no other files -- the user is asked whether to
+		 * overwrite the file all the same, as half an encrypted file cannot
+		 * be decrypted.  But when the disk is full, saving fails, as the file
+		 * may then not take the text either. */
+		if (is_existing_file && S_ISREG(fileinfo.st_mode)) {
+			int errnumber = 0;
+
+			if (!ISSET(RESTRICTED)) {
+				spare = make_spare_file(realname, &sparename);
+				errnumber = errno;
+			}
+
+			if (spare < 0 && (errnumber == ENOSPC || errnumber == EDQUOT)) {
+				statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errnumber));
+				close(descriptor);
+				goto cleanup_and_exit;
+			}
+
+			/* TRANSLATORS: Try to keep this message at most 76 characters. */
+			if (spare < 0 && ask_user(YESORNO, _("No spare copy can be made; "
+							"overwrite the file anyway? ")) != YES) {
+				statusbar(_("Cancelled"));
+				close(descriptor);
+				goto cleanup_and_exit;
+			}
+		}
+
+		thefile = encrypting_stream(descriptor, spare, &touched, openfile->key,
+										openfile->header, size_of_text());
 
 		if (thefile == NULL) {
 			statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errno));
 			close(descriptor);
+			if (spare >= 0)
+				close(spare);
 			goto cleanup_and_exit;
 		}
 	}
@@ -1877,58 +2033,42 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 		lineswritten++;
 	}
 
-#ifndef NANO_TINY
-	/* When prepending, append the temporary file to what we wrote above. */
-	if (method == PREPEND) {
-		FILE *source = fopen(tempname, "rb");
-		int verdict = -5;
-
-		if (source)
-			verdict = copy_file(source, thefile, FALSE);
-
-		if (verdict < 0) {
-			statusline(ALERT, _("Error reading temp file: %s"), strerror(errno));
-			fclose(thefile);
-			goto cleanup_and_exit;
-		} else if (verdict > 0) {
-			statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errno));
-			fclose(thefile);
-			goto cleanup_and_exit;
-		}
-
-		unlink(tempname);
-	}
-
-	if (!is_existing_file || !S_ISFIFO(fileinfo.st_mode))
-		/* Ensure the data has reached the disk before reporting it as written. */
-		if (fflush(thefile) == EOF || fsync(fileno(thefile)) < 0) {
-			statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errno));
-			fclose(thefile);
-			goto cleanup_and_exit;
-		}
-#endif
-
 	if (fclose(thefile) == EOF) {
 		statusline(ALERT, _("Error writing %s: %s"), realname, strerror(errno));
 
   cleanup_and_exit:
+		/* When a regular file got partly overwritten, it is damaged.  Say so,
+		 * and where its text is, and keep that file. */
+		if (touched && normal && (!is_existing_file || S_ISREG(fileinfo.st_mode))) {
+			napms(3200); lastmessage = VACUUM;
+			if (spare >= 0)
+				/* TRANSLATORS: The %s is the name of a file with the full text. */
+				statusline(ALERT, _("File on disk is damaged; its text is in %s"), sparename);
+			else
+				/* TRANSLATORS: This warns for data loss when the disk is full. */
+				statusline(ALERT, _("File on disk has been truncated!"));
 #ifndef NANO_TINY
-		if (errno == ENOSPC && normal) {
-			napms(3200); lastmessage = VACUUM;
-			/* TRANSLATORS: This warns for data loss when the disk is full. */
-			statusline(ALERT, _("File on disk has been truncated!"));
-			napms(3200); lastmessage = VACUUM;
-			/* TRANSLATORS: This is a suggestion to the user,
-			 * where "resume" means resuming from suspension.
-			 * Try to keep this at most 76 characters. */
-			statusline(ALERT, _("Maybe ^T^Z, make room on disk, resume, then ^S^X"));
-			stat_with_alloc(realname, &openfile->statinfo);
-		}
+			if (errno == ENOSPC) {
+				napms(3200); lastmessage = VACUUM;
+				/* TRANSLATORS: This is a suggestion to the user,
+				 * where "resume" means resuming from suspension.
+				 * Try to keep this at most 76 characters. */
+				statusline(ALERT, _("Maybe ^T^Z, make room on disk, resume, then ^S^X"));
+			}
+			if (strcmp(realname, openfile->filename) == 0)
+				stat_with_alloc(realname, &openfile->statinfo);
 #endif
-		free(tempname);
+		} else if (spare >= 0)
+			unlink(sparename);
+
+		free(sparename);
 		free(realname);
 		return FALSE;
 	}
+
+	/* The spare file is not needed anymore. */
+	if (spare >= 0)
+		unlink(sparename);
 
 	/* When having written an entire buffer, update some administrivia. */
 	if (annotate && method == OVERWRITE) {
@@ -1969,6 +2109,7 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 
 		/* Record at which point in the undo stack the buffer was saved. */
 		openfile->last_saved = openfile->current_undo;
+		openfile->key_changed = FALSE;
 		openfile->last_action = OTHER;
 #endif
 		openfile->modified = FALSE;
@@ -1983,7 +2124,7 @@ bool write_file(const char *name, FILE *thefile, writing_type method, bool annot
 	if (normal)
 		statusline(REMARK, P_("Wrote %zu line", "Wrote %zu lines", lineswritten), lineswritten);
 
-	free(tempname);
+	free(sparename);
 	free(realname);
 
 	return TRUE;
@@ -2070,13 +2211,8 @@ int write_it_out(bool exiting, bool withprompt)
 		 * not when in restricted mode, because it would allow writing to
 		 * a file not specified on the command line. */
 		if (openfile->mark && !exiting && !ISSET(RESTRICTED))
-			/* TRANSLATORS: The next six strings are prompts. */
-			msg = (method == PREPEND) ? _("Prepend Selection to File") :
-						(method == APPEND) ? _("Append Selection to File") :
-						_("Write Selection to File");
-		else if (method != OVERWRITE)
-			/* TRANSLATORS: Next three prompts are analogous to the above three. */
-			msg = (method == PREPEND) ? _("Prepend to File") : _("Append to File");
+			/* TRANSLATORS: The next two strings are prompts. */
+			msg = _("Write Selection to File");
 		else
 #endif
 			msg = _("Write to File");
@@ -2132,13 +2268,11 @@ int write_it_out(bool exiting, bool withprompt)
 		} else if (function == back_it_up && !ISSET(RESTRICTED)) {
 			TOGGLE(MAKE_BACKUP);
 			continue;
-		} else if ((function == prepend_it || function == append_it) && !ISSET(RESTRICTED)) {
-			if (function == prepend_it)
-				method = (method == PREPEND) ? OVERWRITE : PREPEND;
-			else
-				method = (method == APPEND) ? OVERWRITE : APPEND;
-			if (strcmp(answer, openfile->filename) == 0)
-				*given = '\0';
+		} else if (function == change_password) {
+			if (change_key("")) {
+				openfile->key_changed = TRUE;
+				set_modified();
+			}
 			continue;
 		} else
 #endif

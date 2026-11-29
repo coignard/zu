@@ -1,14 +1,14 @@
-INSTRUCTIONS FOR COMPILING AND INSTALLING NANO FROM GIT
-=======================================================
+INSTRUCTIONS FOR COMPILING AND INSTALLING ZU FROM GIT
+=====================================================
 
-The latest changes and fixes for GNU nano are available via git, but
+The latest changes and fixes for zu are available via git, but
 building this needs a bit more care than the official tarballs.
 
 
 Prerequisites
 -------------
 
-To successfully compile GNU nano from git, you'll need the following:
+To successfully compile zu from git, you'll need the following:
 
     autoconf    (version >= 2.69)
     automake    (version >= 1.14)
@@ -27,23 +27,27 @@ from libncurses-dev on Debian, ncurses-devel on Fedora, or similar.
 These should all be available in your distro's package manager or
 software center, or otherwise on any GNU mirror.
 
+Finally, you will need libsodium and libargon2 with their header files,
+from libsodium-dev and libargon2-dev on Debian, libsodium-devel and
+libargon2-devel on Fedora, or similar.
+
 
 Clone the source
 ----------------
 
-To obtain the current nano development branch (called 'master'), use the
+To obtain the current zu development branch (called 'main'), use the
 following command.  It will create in your current working directory a
-subdirectory called 'nano' containing a copy of all of the files:
+subdirectory called 'zu' containing a copy of all of the files:
 
-    $ git clone git://git.git.savannah.gnu.org/nano.git
+    $ git clone https://github.com/coignard/zu.git
 
 
 Generate the configure script
 -----------------------------
 
-Once you have the sources in the "nano" directory,
+Once you have the sources in the "zu" directory,
 
-    $ cd nano
+    $ cd zu
     $ ./autogen.sh
 
 This will set up a configure script and a Makefile.in file.
@@ -52,19 +56,19 @@ This will set up a configure script and a Makefile.in file.
 Configure your build
 --------------------
 
-To configure your build, run the configure script from the nano source
+To configure your build, run the configure script from the zu source
 directory:
 
     $ ./configure [--add-options-here]
 
-Use --sysconfdir=/etc when you want your self-compiled nano to read
-/etc/nanorc instead of /usr/local/etc/nanorc.
+Use --sysconfdir=/etc when you want your self-compiled zu to read
+/etc/zurc instead of /usr/local/etc/zurc.
 
 
 Build and install
 -----------------
 
-From the nano source directory, build the code with:
+From the zu source directory, build the code with:
 
     $ make
 
@@ -72,7 +76,7 @@ Then, once it's done compiling, run:
 
     $ make install
 
-which should copy various files (i.e. the nano executable, the info and
+which should copy various files (i.e. the zu executable, the info and
 man pages, and syntax highlighting pattern files) to their appropriate
 directories.
 
@@ -83,8 +87,8 @@ you'll need to run that "make install" command with root privileges.
 Problems?
 ---------
 
-Please submit any bugs you find in the code in git via the bug tracker
-on Savannah (https://savannah.gnu.org/bugs/?group=nano).
+Please submit any bugs you find in the code in git via the issue tracker
+on GitHub (https://github.com/coignard/zu/issues).
 
 
 Contributing something
@@ -103,22 +107,18 @@ with your Sign-off:
 In the commit message (after the one-line summary) give a rationale
 for the change.  With your Signed-off-by you declare that the code is
 yours, or that you are free to reuse it, and that you submit it under
-the license that covers nano.  Then create a patch (or patches):
+the license that covers zu.  Then push the branch to your fork on GitHub
+and open a pull request for it at https://github.com/coignard/zu.
 
-    $ git format-patch master
-
-Send that patch (or patches) to <nano-devel@gnu.org>, as an attachment
-or with git send-email.
-
-To keep most lines of nano's source code within a width of 80 characters,
-a tab size of four should be used.  So in your nanorc file you may want
+To keep most lines of zu's source code within a width of 80 characters,
+a tab size of four should be used.  So in your zurc file you may want
 to include 'set tabsize 4', or you could use -T4 on the command line.
 To make git display things as intended, you can do:
 
     $ git config --local core.pager "less -x1,5"
 
-To see all types that are used in nano's source code colorized as types,
-you can add these lines to your ~/.nanorc:
+To see all types that are used in zu's source code colorized as types,
+you can add these lines to your ~/.zurc:
 
     extendsyntax c color green "\<struct (dirent|option|passwd)\>"
     extendsyntax c color green "\<struct (sigaction|stat|termios)\>"

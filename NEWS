@@ -1,3 +1,6 @@
+2026.11.29 - zu 0.1.0 "Daria"
+• A fork of GNU nano 9.3 for editing encrypted text files.
+
 2026.10.21 - GNU nano 9.3 "Damiana"
 • On the mini bar, an overlong filename gets properly clipped.
 • The keypad operator keys produce their inscribed characters.

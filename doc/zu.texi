@@ -1,24 +1,24 @@
 \input texinfo
 
 @c %**start of header
-@setfilename nano.info
-@settitle The GNU nano text editor
+@setfilename zu.info
+@settitle The zu text editor
 @c %**end of header
 
 @documentencoding UTF-8
 
 @documentdescription
-The complete manual for the GNU nano text editor.
+The complete manual for the zu text editor.
 @end documentdescription
 
 @smallbook
 @set EDITION 0.9
-@set VERSION 9.3
-@set UPDATED October 2026
+@set VERSION 0.1.0
+@set UPDATED November 2026
 
 @dircategory Editors
 @direntry
-* nano: (nano).                 Small and friendly text editor.
+* zu: (zu).                     Fork of GNU nano for editing encrypted text files.
 @end direntry
 
 @comment Prevent the black square at the end of an overlong line.
@@ -27,17 +27,17 @@ The complete manual for the GNU nano text editor.
 
 @titlepage
 
-@title GNU @command{nano}
+@title @command{zu}
 @subtitle a small and friendly text editor
-@subtitle version 9.3
+@subtitle version 0.1.0
 
 @author Chris Allegretta
 
 @page
 
-This manual documents the GNU @command{nano} text editor.
+This manual documents the @command{zu} text editor.
 @sp 1
-The contents of this manual are part of the GNU @command{nano} distribution.
+The contents of this manual are part of the @command{zu} distribution.
 
 @sp 5
 Copyright @copyright{} 1999-2009, 2014-2026 Free Software Foundation, Inc.
@@ -59,10 +59,8 @@ under the terms of either of the following licenses:
 @sp 5
 You may contact the original author by e-mail: @email{chrisa@@asty.org}
 
-Or contact the current maintainer: @email{bensberg@@coevern.nl}
-
 @sp 1
-For suggesting improvements: @email{nano-devel@@gnu.org}
+For suggesting improvements: @url{https://github.com/coignard/zu/issues}
 
 @end titlepage
 
@@ -79,7 +77,7 @@ For suggesting improvements: @email{nano-devel@@gnu.org}
 @node Top
 @top
 
-This manual documents GNU @command{nano}, version 9.3.
+This manual documents @command{zu}, version 0.1.0.
 
 @menu
 * Introduction::
@@ -89,7 +87,7 @@ This manual documents GNU @command{nano}, version 9.3.
 * The file browser::
 * Command-line options::
 * Feature toggles::
-* Nanorc files::
+* Zurc files::
 * Pico compatibility::
 * Building and its options::
 @end menu
@@ -100,20 +98,42 @@ This manual documents GNU @command{nano}, version 9.3.
 @node Introduction
 @chapter Introduction
 
-GNU @command{nano} is a small and friendly text editor.  Besides
-basic text editing, @command{nano} offers features like undo/redo,
+@command{zu} is a fork of GNU nano for editing encrypted text files.
+Besides basic text editing, @command{zu} offers features like undo/redo,
 syntax coloring, interactive search-and-replace, auto-indentation,
 line numbers, word completion, file locking, backup files, and
 internationalization support.
 
-The original goal for @command{nano} was to be a complete bug-for-bug
+Every file is saved encrypted, with XChaCha20-Poly1305 and a key derived
+from a password with Argon2id.  When opening an encrypted file, @command{zu}
+asks for its password; when opening anything else (a new file, an
+unencrypted file, standard input, or an empty buffer), it asks right away
+for a new password, twice, so that the buffer can be saved at any time,
+also in an emergency.  Cancelling the prompt leaves the buffer unopened;
+when at startup no buffer is left, @command{zu} quits.  In view mode, where
+nothing can be changed, no new password is asked for.  An unencrypted file
+is read as is and gets encrypted when saved.  @kbd{M-P} at the Write Out
+prompt gives the buffer a new password.  Passwords are read straight from
+the terminal, also when standard input is a pipe, and are not shown.
+New files are readable only by their owner.  On macOS, the keystrokes are
+shielded from other programs while the terminal has the focus.
+
+When saving an existing file, @command{zu} first writes the full text to
+a spare file beside it (with the name that an emergency file would get),
+or else in the home directory, and only then over the file itself, after
+which the spare file is deleted.  So when a save gets interrupted, the text
+can be found there.  When no spare file can be made, and always in
+restricted mode, @command{zu} asks before writing over the file without
+such a copy, as an encrypted file that was cut short cannot be decrypted.
+
+The original goal for nano was to be a complete bug-for-bug
 emulation of Pico.  But currently the goal is to be as compatible
 as is reasonable while offering a superset of Pico's functionality.
-@xref{Pico compatibility} for more details on how @command{nano} and
+@xref{Pico compatibility} for more details on how @command{zu} and
 Pico differ.
 
 @blankline
-Since version 4.0, @command{nano} no longer hard-wraps overlong
+Since version 4.0, nano no longer hard-wraps overlong
 lines by default.  It also by default uses linewise scrolling, and by
 default includes the line below the title bar in the editing area.
 In case you want the old, Pico behavior back, you can use the
@@ -122,43 +142,40 @@ following options: @option{--breaklonglines},
 (or @option{-bje}).
 
 @blankline
-Since version 8.0, @kbd{^F} starts a forward search, @kbd{^B} starts
+Since nano 8.0, @kbd{^F} starts a forward search, @kbd{^B} starts
 a backward search, @kbd{M-F} searches the next occurrence forward,
 and @kbd{M-B} searches the next occurrence backward.  If you want
-those keystrokes to do what they did before version 8.0, see the
-rebindings in the sample nanorc file.
+those keystrokes to do what they did before nano 8.0, see the
+rebindings in the sample zurc file.
 
 @blankline
-Since version 9.0, all lines are scrolled horizontally together
+Since nano 9.0, all lines are scrolled horizontally together
 (when the cursor approaches the edge), by just the amount needed,
 instead of scrolling only the current line by a large step.
 If you prefer the old behavior, you can use @code{--solo} on the
-command line or @code{set solosidescroll} in your nanorc.
+command line or @code{set solosidescroll} in your zurc.
 
 @blankline
-Also since version 9.0, keystrokes @kbd{M-<} and @kbd{M->} have been
+Also since nano 9.0, keystrokes @kbd{M-<} and @kbd{M->} have been
 reassigned to the @code{scrollleft} and @code{scrollright} functions.
-If you want those keystrokes to do what they did before version 9.0,
-see the rebindings in the sample nanorc file.
+If you want those keystrokes to do what they did before nano 9.0,
+see the rebindings in the sample zurc file.
 
 @blankline
-Please report bugs via @url{https://savannah.gnu.org/bugs/?group=nano}.
+Please report bugs via @url{https://github.com/coignard/zu/issues}.
 
 @blankline
-Questions about using nano you can ask at @email{help-nano@@gnu.org}.
-
-@blankline
-For background information see @url{https://nano-editor.org/}.
+For background information see @url{https://coignard.org/zu}.
 
 
 @node Invoking
 @chapter Invoking
 
-The usual way to invoke @command{nano} is:
+The usual way to invoke @command{zu} is:
 
 @blankline
 @example
-@code{nano [FILE]}
+@code{zu [FILE]}
 @end example
 @blankline
 
@@ -181,16 +198,16 @@ A more complete command synopsis thus is:
 
 @blankline
 @example
-@code{nano [OPTION]@dots{} [[+LINE[,COLUMN]|+[crCR]@{/|?@}STRING] FILE]@dots{}}
+@code{zu [OPTION]@dots{} [[+LINE[,COLUMN]|+[crCR]@{/|?@}STRING] FILE]@dots{}}
 @end example
 @blankline
 
-Normally, however, you set your preferred options in a @file{nanorc}
-file (@pxref{Nanorc files}).  And when using @code{set positionlog}
-(making @command{nano} remember the cursor position when you close a file),
+Normally, however, you set your preferred options in a @file{zurc}
+file (@pxref{Zurc files}).  And when using @code{set positionlog}
+(making @command{zu} remember the cursor position when you close a file),
 you will rarely need to specify a line number.
 
-As a special case: when instead of a filename a dash is given, @command{nano}
+As a special case: when instead of a filename a dash is given, @command{zu}
 will read data from standard input.  This means you can pipe the output of
 a command straight into a buffer, and then edit it.
 
@@ -214,13 +231,13 @@ a command straight into a buffer, and then edit it.
 @node Screen layout
 @section Screen layout
 
-The default screen of @command{nano} consists of four areas.
+The default screen of @command{zu} consists of four areas.
 From top to bottom these are: the title bar, the edit window,
 the status bar, and two help lines.
 
 The title bar consists of
 three sections: left, center and right.  The section on the left
-displays the version of @command{nano} being used.  The center section
+displays the version of @command{zu} being used.  The center section
 displays the current filename, or "New Buffer" if the file has not yet
 been named.  The section on the right displays "Modified" if the
 file has been modified since it was last saved or opened.
@@ -237,7 +254,7 @@ essential functions of the editor.
 @node Entering text
 @section Entering text
 
-@command{nano} is a "modeless" editor.  This means that all keystrokes,
+@command{zu} is a "modeless" editor.  This means that all keystrokes,
 with the exception of Control and Meta sequences, enter text into the
 file being edited.
 
@@ -247,7 +264,7 @@ Characters not present on the keyboard can be entered in two ways:
 @item
 For characters with a single-byte code,
 pressing the Esc key twice and then typing a three-digit decimal number
-(from @kbd{000} to @kbd{255}) makes @command{nano} behave as if you
+(from @kbd{000} to @kbd{255}) makes @command{zu} behave as if you
 typed the key with that value.
 
 @item
@@ -308,7 +325,7 @@ or @kbd{M-A} and then moving the cursor to the other end of the portion
 to be selected.  The selected portion of text is highlighted.
 This selection can now be cut or copied in its entirety with a single
 @kbd{^K} or @kbd{M-6}.  Or the selection can be used to limit the scope of
-a search-and-replace (@kbd{^\}) or spell-checking session (@kbd{^T^T}).
+a search-and-replace (@kbd{^\}).
 
 On some terminals, text can be selected also by holding down @kbd{Shift}
 while using the cursor keys.  Holding down the @kbd{Ctrl} or @kbd{Alt}
@@ -374,10 +391,7 @@ to an anchor in the backward/forward direction.  This jumping wraps
 around at the top and bottom.
 
 When an operation removes a line with an anchor, the new line with the
-cursor inherits the anchor.  But after performing an operation on the
-entire buffer (like formatting it, piping it through a command, or
-doing an external spell check on it), any anchors that were present
-are gone.
+cursor inherits the anchor.
 
 When @option{--positionlog} or @code{set positionlog} is active, anchors
 are saved when the file is closed, and restored when the file is reopened.
@@ -405,16 +419,17 @@ does not by default distinguish modified from unmodified cursor keys.
 @node Exit status
 @section Exit status
 
-The exit status is @code{0} when @command{nano} finished normally,
+The exit status is @code{0} when @command{zu} finished normally,
 @code{1} when an invalid option or option argument was given,
 and @code{2} when the last open buffer was discarded
-(with @kbd{^O^Q} or @kbd{^X^Q}).
+(with @kbd{^O^Q} or @kbd{^X^Q}), or when no buffer got opened
+because a password prompt was cancelled.
 
 
 @node The help viewer
 @chapter The help viewer
 
-The built-in help in @command{nano} is available by pressing @kbd{^G}.
+The built-in help in @command{zu} is available by pressing @kbd{^G}.
 It is fairly self-explanatory.  It documents the various parts of the
 editor and the available keystrokes.  Navigation is via the @kbd{^Y} (Page Up)
 and @kbd{^V} (Page Down) keys.  @kbd{^X} exits from the help viewer.
@@ -442,7 +457,7 @@ browser exits.
 @node Command-line options
 @chapter Command-line options
 
-@command{nano} accepts the following options from the command line:
+@command{zu} accepts the following options from the command line:
 
 @table @option
 
@@ -457,6 +472,7 @@ already at that position, it jumps to the true beginning of the line.
 @itemx --backup
 When saving a file, back up the previous version of it, using the current
 filename suffixed with a tilde (@code{~}).
+Only a file that is encrypted already gets backed up.
 
 @item -C @var{directory}
 @itemx --backupdir=@var{directory}
@@ -471,7 +487,7 @@ This can be overridden for specific elements
 by setting the options @code{titlecolor}, @code{statuscolor},
 @code{promptcolor}, @code{minicolor}, @code{keycolor},
 @code{numbercolor}, and/or @code{selectedcolor} in your
-nanorc file.  @xref{@code{set keycolor}} for details.
+zurc file.  @xref{@code{set keycolor}} for details.
 
 @item -E
 @itemx --tabstospaces
@@ -490,18 +506,18 @@ Enable vim-style file locking when editing files.
 
 @item -H
 @itemx --historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
+Ignored: search strings, replacement strings, and executed commands
+are never saved, as they could reveal what an encrypted file contains.
 
 @item -I
 @itemx --ignorercfiles
-Don't look at the system's nanorc file nor at the user's nanorc.
+Don't look at the system's zurc file nor at the user's zurc.
 
 @item -J
 @itemx --guidestripe
 Draw a vertical stripe at the given column, to help judge the width of the
 text.  (The color of the stripe can be changed with @code{set stripecolor}
-in your nanorc file.)
+in your zurc file.)
 
 @item -K
 @itemx --rawsequences
@@ -510,7 +526,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the terminfo terminal description that is used
 does not fully match the actual behavior of your terminal.  This can
 happen when you ssh into a BSD machine, for example.)
-Using this option disables @command{nano}'s mouse support.
+Using this option disables @command{zu}'s mouse support.
 
 @item -L
 @itemx --nonewlines
@@ -549,11 +565,13 @@ email, and to rewrap blocks of line comments when writing source code.
 @itemx --restricted
 Read and write only the file (or files) specified on the command line.
 This means: don't read or write the history files; don't allow suspending;
-don't allow spell checking; don't allow executing any command in the shell;
-don't allow the current buffer to be saved under a different name; don't
-allow appending or prepending to any file; and don't make backup files.
+don't allow executing any command in the shell;
+don't allow the current buffer to be saved under a different name;
+don't write any @file{.save} file, neither when saving nor in an emergency
+(so saving over an existing file first asks for confirmation);
+and don't make backup files.
 
-As an exception, before the specified file or files, the nanorc files are
+As an exception, before the specified file or files, the zurc files are
 read, to allow customization.  If customization should not be allowed,
 use option @option{-I} (@option{--ignorercfiles}) as well.
 
@@ -563,8 +581,8 @@ under any name, except that existing files may not be overwritten.
 If the places where this new file may be created should be limited,
 then use option @option{-o} (@option{--operatingdir}) as well.
 
-Restricted mode can also be activated by invoking @command{nano} with
-a name beginning with @code{r} (for example: @command{rnano}).
+Restricted mode can also be activated by invoking @command{zu} with
+a name beginning with @code{r} (for example: @command{rzu}).
 
 @item -S
 @itemx --softwrap
@@ -642,8 +660,8 @@ Do not use the line below the title bar, leaving it entirely blank.
 
 @item -f @var{file}
 @itemx --rcfile=@var{file}
-Read only this @var{file} for setting nano's options, instead of reading
-both the system-wide and the user's nanorc files.
+Read only this @var{file} for setting zu's options, instead of reading
+both the system-wide and the user's zurc files.
 
 @item -g
 @itemx --showcursor
@@ -689,9 +707,9 @@ the Shift key.)
 @item -n
 @itemx --noread
 Treat any name given on the command line as a new file.  This allows
-@command{nano} to write to named pipes: it starts with a blank buffer,
+@command{zu} to write to named pipes: it starts with a blank buffer,
 and writes to the pipe when the user saves the “file”.  This way
-@command{nano} can be used as an editor in combination with for instance
+@command{zu} can be used as an editor in combination with for instance
 @command{gpg} without having to write sensitive data to disk first.
 
 @item -o @var{directory}
@@ -719,25 +737,15 @@ at the width of the screen minus @var{number} columns, allowing the wrap
 point to vary along with the width of the screen if the screen is resized.
 The default value is @t{-8}.
 
-@anchor{@option{--speller}}
-@item -s "@var{program} [@var{argument} @dots{}]"
-@itemx --speller="@var{program} [@var{argument} @dots{}]"
-Use the given program to do spell checking and correcting.  By default,
-@command{nano} uses the command specified in the @env{SPELL} environment
-variable.  If @env{SPELL} is not set, and @option{--speller} is
-not specified either, then @command{nano} uses its own interactive spell
-corrector, which requires either @command{hunspell} or GNU @command{spell}
-to be installed.
-
 @item -t
 @itemx --saveonexit
 Save a changed buffer without prompting (when exiting with @kbd{^X}).
-This can be handy when @command{nano} is used as the composer of an
+This can be handy when @command{zu} is used as the composer of an
 email program.
 
 @item -u
 @item --unix
-Save a file by default in Unix format.  This overrides nano's
+Save a file by default in Unix format.  This overrides zu's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use @option{--noconvert}.)
 
@@ -773,11 +781,6 @@ instead of beginnings.
 @item -z
 @itemx --listsyntaxes
 List the names of the available syntaxes and exit.
-
-@item -!
-@itemx --magic
-When neither the file's name nor its first line give a clue,
-try using libmagic to determine the applicable syntax.
 
 @item -@@
 @itemx --colonparsing
@@ -833,7 +836,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior --- the only behavior that @command{nano} knew.
+behavior --- the only behavior that nano knew.
 
 @item -/
 @itemx --modernbindings
@@ -853,8 +856,8 @@ Note that this option overrides option @option{-p} (@option{--preserve}).
 
 @sp 1
 Suspension is enabled by default, reachable via @kbd{^T^Z}.
-(If you want a plain @kbd{^Z} to suspend nano, add
-@code{bind ^Z suspend main} to your nanorc.)
+(If you want a plain @kbd{^Z} to suspend zu, add
+@code{bind ^Z suspend main} to your zurc.)
 
 
 @node Feature toggles
@@ -862,7 +865,7 @@ Suspension is enabled by default, reachable via @kbd{^T^Z}.
 
 Toggles allow you to change certain aspects of the editor while you are
 editing, aspects that you would normally specify via command-line options
-or nanorc options.  Each toggle can be flicked via a Meta-key combination
+or zurc options.  Each toggle can be flicked via a Meta-key combination
 --- the @kbd{Meta} key is normally the @kbd{Alt} key (@pxref{Commands}
 for more details).  The following global toggles are available:
 
@@ -903,7 +906,7 @@ for more details).  The following global toggles are available:
 @kbd{M-X} toggles the @option{-x} (@option{--nohelp}) command-line option.
 
 @item Syntax Coloring
-@kbd{M-Y} toggles syntax coloring, when your nanorc defines syntaxes
+@kbd{M-Y} toggles syntax coloring, when your zurc defines syntaxes
 (@pxref{Syntax highlighting}).
 
 @item Hidden Interface
@@ -915,19 +918,19 @@ not the help lines.  The latter are toggled with @kbd{M-X}.
 @end table
 
 
-@node Nanorc files
-@chapter Nanorc files
+@node Zurc files
+@chapter Zurc files
 
-Nanorc files can be used to configure @command{nano} to your liking
-without using command-line options.  During startup @command{nano}
-normally reads two files: first the system-wide file, @file{/etc/nanorc}
+Zurc files can be used to configure @command{zu} to your liking
+without using command-line options.  During startup @command{zu}
+normally reads two files: first the system-wide file, @file{/etc/zurc}
 (the exact path may be different on your system), and then the user-specific
-file, either @file{~/.nanorc} or @file{$XDG_CONFIG_HOME/nano/nanorc} or
-@file{.config/nano/nanorc}, whichever exists first.
-However, if @option{--rcfile} is given, @command{nano} skips the
+file, either @file{~/.zurc} or @file{$XDG_CONFIG_HOME/zu/zurc} or
+@file{.config/zu/zurc}, whichever exists first.
+However, if @option{--rcfile} is given, @command{zu} skips the
 above files and reads just the specified settings file.
 
-A nanorc file can contain @command{set} and @command{unset} commands for
+A zurc file can contain @command{set} and @command{unset} commands for
 various options (@pxref{Settings}).  It can also contain commands that
 define syntax highlighting (@pxref{Syntax highlighting}) and commands
 that rebind keys (@ref{Rebinding keys}).  Each command should be on a
@@ -935,10 +938,10 @@ separate line, and all commands should be written in lowercase.
 
 Options that do not take an argument are unset by default.  So using
 the @code{unset} command is only needed when wanting to override a
-setting from the system's nanorc file in your own nanorc.  Options that
+setting from the system's zurc file in your own zurc.  Options that
 take an argument cannot be unset, but can be assigned the empty string.
 
-Any command-line option overrides its nanorc setting, of course.
+Any command-line option overrides its zurc setting, of course.
 
 Quotes inside the @var{characters} parameters below should not be escaped.
 The last double quote on the line will be seen as the closing quote.
@@ -952,7 +955,7 @@ The last double quote on the line will be seen as the closing quote.
 @node Settings
 @section Settings
 
-The supported settings in a nanorc file are:
+The supported settings in a zurc file are:
 
 @table @code
 
@@ -964,6 +967,16 @@ instead of beginnings.
 When backing up files, allow the backup to succeed even if its
 permissions can't be (re)set due to special OS considerations.
 You should NOT enable this option unless you are sure you need it.
+
+@item set argonmemory @var{number}
+Let Argon2id use @var{number} mebibytes of memory when deriving the key
+from a new password.  The value of @var{number} must be between 64 and 4096.
+The default value is @t{64}.
+
+@item set argonpasses @var{number}
+Let Argon2id make @var{number} passes over its memory when deriving the key
+from a new password.  The value of @var{number} must be between 3 and 100.
+The default value is @t{3}.
 
 @item set atblanks
 When soft line wrapping is enabled, make it wrap lines at blank characters
@@ -977,6 +990,7 @@ line is the beginning of a paragraph).
 @item set backup
 When saving a file, back up the previous version of it, using the current
 filename suffixed with a tilde (@code{~}).
+Only a file that is encrypted already gets backed up.
 
 @item set backupdir "@var{directory}"
 Make and keep not just one backup file, but make and keep a uniquely
@@ -1052,8 +1066,8 @@ Draw a vertical stripe at the given column, to help judge the width of the
 text.  (The color of the stripe can be changed with @code{set stripecolor}.)
 
 @item set historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
+Ignored: search strings, replacement strings, and executed commands
+are never saved, as they could reveal what an encrypted file contains.
 
 @item set indicator
 Display a “scrollbar” on the righthand side of the edit window.
@@ -1090,7 +1104,7 @@ other valid (but unprefixable) color names are:
 --- where @code{normal} means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with @code{#}, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells @command{nano} to select from the
+green, and blue, respectively.  This tells @command{zu} to select from the
 available palette the color that approximates the given values.
 
 Either @var{fgcolor} or ,@var{bgcolor} may be left out,
@@ -1104,12 +1118,6 @@ Display line numbers to the left of the text area.
 
 @item set locking
 Use vim-style lock-files when editing files.
-
-@item set magic
-When neither the file's name nor its first line give a clue,
-try using libmagic to determine the applicable syntax.
-(Calling libmagic can be relatively time consuming.
-It is therefore not done by default.)
 
 @anchor{@code{set matchbrackets}}
 @item set matchbrackets "@var{characters}"
@@ -1167,7 +1175,7 @@ Use this color combination for line numbers.
 @xref{@code{set keycolor}} for valid color names.
 
 @item set operatingdir "@var{directory}"
-At startup, make @command{nano} change to the given @var{directory}, and
+At startup, make @command{zu} change to the given @var{directory}, and
 allow reading and writing files only in this directory and its subdirectories.
 
 @item set positionlog
@@ -1210,7 +1218,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the terminfo terminal description that is used
 does not fully match the actual behavior of your terminal.  This can
 happen when you ssh into a BSD machine, for example.)
-Using this option disables @command{nano}'s mouse support.
+Using this option disables @command{zu}'s mouse support.
 
 @item set rebinddelete
 Interpret the @kbd{Delete} and @kbd{Backspace} keys differently so that
@@ -1219,7 +1227,7 @@ either @kbd{Backspace} acts like Delete or @kbd{Delete} acts like Backspace.
 
 @item set regexp
 Do regular-expression searches by default.
-Regular expressions in @command{nano} are of the extended type (ERE).
+Regular expressions in @command{zu} are of the extended type (ERE).
 
 @item set saveonexit
 Save a changed buffer automatically on exit (@kbd{^X}); don't prompt.
@@ -1254,11 +1262,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior --- the only behavior that @command{nano} knew.
-
-@item set speller "@var{program} [@var{argument} @dots{}]"
-Use the given program to do spell checking and correcting.
-@xref{@option{--speller}} for details.
+behavior --- the only behavior that nano knew.
 
 @item set spotlightcolor [bold,][italic,]@var{fgcolor},@var{bgcolor}
 Use this color combination for highlighting a search match.
@@ -1299,7 +1303,7 @@ Remove trailing whitespace from wrapped lines when automatic
 hard-wrapping occurs or when text is justified.
 
 @item set unix
-Save a file by default in Unix format.  This overrides nano's
+Save a file by default in Unix format.  This overrides zu's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use @code{set noconvert}.)
 
@@ -1340,12 +1344,12 @@ is done via regular expressions (see the @code{color} command below).
 This is inherently imperfect, because regular expressions are not
 powerful enough to fully parse a file.  Nevertheless, regular
 expressions can do a lot and are easy to make, so they are a
-good fit for a small editor like @command{nano}.
+good fit for a small editor like @command{zu}.
 
-See @file{/usr/share/nano/} and @file{/usr/share/nano/extra/}
+See @file{/usr/share/zu/} and @file{/usr/share/zu/extra/}
 for the syntax-coloring definitions that are available out of the box.
 
-All regular expressions in @command{nano} are POSIX extended regular expressions
+All regular expressions in @command{zu} are POSIX extended regular expressions
 (ERE).  This means that @code{.}, @code{?}, @code{*}, @code{+}, @code{^},
 @code{$}, and several other characters are special.
 The period @code{.} matches any single character,
@@ -1359,7 +1363,7 @@ It also means that lookahead and lookbehind are not possible.
 A complete explanation can be found in the manual of GNU grep:
 @code{info grep regular}.
 
-Each regular expression in a @file{nanorc} file should be wrapped in
+Each regular expression in a @file{zurc} file should be wrapped in
 double quotes (@code{""}).  Multiple regular expressions can follow
 each other on a line by separating them with blanks.  This means that
 a regular expression cannot contain a double quote followed by a blank.
@@ -1368,7 +1372,7 @@ then either the double quote or the blank should be put
 between square brackets (@code{[]}).
 
 A separate syntax can be defined for each kind of file
-via the following commands in a nanorc file:
+via the following commands in a zurc file:
 
 @table @code
 
@@ -1378,7 +1382,7 @@ All subsequent @code{color} and other such commands
 are added to this syntax, until a new @code{syntax}
 command is encountered.
 
-When @command{nano} is run, this syntax is automatically
+When @command{zu} is run, this syntax is automatically
 activated (for the relevant buffer) if the absolute filename
 matches the extended regular expression @var{fileregex}.
 Or the syntax can be explicitly activated (for all buffers)
@@ -1394,20 +1398,6 @@ command line is the same as not having a syntax at all.
 If from all defined syntaxes no @var{fileregex} matched, then compare
 this @var{regex} (or regexes) against the first line of the current file,
 to determine whether this syntax should be used for it.
-
-@item magic "@var{regex}" @dots{}
-If no @var{fileregex} matched and no @code{header} regex matched
-either, then compare this @var{regex} (or regexes) against the
-result of querying the @code{magic} database about the current
-file, to determine whether this syntax should be used for it.
-(This querying is done only when @code{libmagic} is actually installed
-on the system and @option{--magic} or @code{set magic} was given.)
-
-@item formatter @var{program} [@var{argument} @dots{}]
-Run the given @var{program} on the full contents of the current buffer.
-
-@item linter @var{program} [@var{argument} @dots{}]
-Use the given @var{program} to do a syntax check on the current buffer.
 
 @item comment "@var{string}"
 Use the given string for commenting and uncommenting lines.
@@ -1451,7 +1441,7 @@ other valid (but unprefixable) color names are:
 --- where @code{normal} means the default foreground or background color.
 On such emulators, the color may also be specified as a three-digit hexadecimal
 number prefixed with @code{#}, with the digits representing the amounts of red,
-green, and blue, respectively.  This tells @command{nano} to select from the
+green, and blue, respectively.  This tells @command{zu} to select from the
 available palette the color that approximates the given values.
 
 The color pair may be preceded by @code{bold} and/or @code{italic}
@@ -1483,8 +1473,7 @@ to @code{icolor}.
 @item extendsyntax @var{name} @var{command} @var{argument} @dots{}
 Extend the syntax previously defined as "@var{name}" with another @var{command}.
 This allows you to add a new @code{color}, @code{icolor}, @code{header},
-@code{magic}, @code{formatter}, @code{linter}, @code{comment},
-or @code{tabgives} command to an already
+@code{comment}, or @code{tabgives} command to an already
 defined syntax --- useful when you want to slightly improve a syntax defined
 in one of the system-installed files (which normally are not writable).
 
@@ -1494,7 +1483,7 @@ in one of the system-installed files (which normally are not writable).
 @section Rebinding keys
 
 Key bindings can be changed via the following three commands in a
-nanorc file:
+zurc file:
 
 @table @code
 
@@ -1517,9 +1506,9 @@ Unbinds @code{key} from @code{menu}
 
 Note that @code{bind key "@{function@}" menu} is equivalent to
 @code{bind key function menu}, except that for the latter form
-@command{nano} checks the availability of the @code{function}
+@command{zu} checks the availability of the @code{function}
 in the given @code{menu} at startup time (and reports an error if
-it does not exist there), whereas for the first form @command{nano}
+it does not exist there), whereas for the first form @command{zu}
 checks at execution time that the @code{function} exists but not
 whether it makes any sense in the current menu. The user has to take
 care that a function name between braces (or any sequence of them)
@@ -1652,28 +1641,6 @@ and characters in the current buffer (or in the marked region).
 @item execute
 Prompts for a program to execute.  The program's output will be inserted
 into the current buffer --- or into a new buffer when @kbd{M-F} is toggled.
-When the program's name is preceded by a pipe symbol (@kbd{|}), then the
-current buffer (or the marked region) is piped to the program, and the
-output of the program replaces the buffer (or the marked region).
-
-@item speller
-Invokes a spell-checking program, either the default @command{hunspell}
-or GNU @command{spell}, or the one defined by @option{--speller} or
-@code{set speller}.
-
-@item formatter
-Invokes a full-buffer-processing program (if the active syntax defines one).
-(The current buffer is written out to a temporary file, the program
-is run on it, and then the temporary file is read back in, replacing
-the contents of the buffer.)
-
-@item linter
-Invokes a syntax-checking program (if the active syntax defines one).
-If this program produces lines of the form "filename:linenum:charnum:
-some message", then the cursor is put at the indicated position
-in the mentioned file while showing "some message" on the status bar.
-You can move from message to message with @kbd{PgUp} and @kbd{PgDn},
-and leave linting mode with @kbd{^C} or @kbd{Enter}.
 
 @item justify
 Justifies the current paragraph (or the marked region).
@@ -1867,10 +1834,6 @@ Toggles between searching for something and replacing something.
 @item flipexecute
 Switches from inserting a file to executing a command.
 
-@item flippipe
-When executing a command, toggles whether the current buffer (or marked
-region) is piped to the command.
-
 @item flipnewbuffer
 When reading in a file or executing a command, toggles between inserting
 the result into the current buffer and into a new empty buffer.
@@ -1882,18 +1845,12 @@ it from DOS format.  Converting is the default.
 @item dosformat
 When writing a file, switches to writing DOS format (CR+LF line endings).
 
-@item append
-When writing a file, appends to the end instead of overwriting.
-
-@item prepend
-When writing a file, “prepends” (writes at the beginning) instead of overwriting.
-
 @item backup
 When writing a file, creates a backup of the current file.
 
 @item discardbuffer
 Discards the current buffer without saving (when in the Write Out menu).
-When it was the last buffer, then @command{nano} exits with error status 2.
+When it was the last buffer, then @command{zu} exits with error status 2.
 
 @item browser
 Starts the file browser (in the Read File and Write Out menus),
@@ -1911,8 +1868,8 @@ Goes to the last file in the list when using the file browser.
 
 @item nohelp
 Toggles the presence of the two-line list of key bindings at the bottom of the screen.
-(This toggle is special: it is available in all menus except the help viewer
-and the linter.  All further toggles are available in the main menu only.)
+(This toggle is special: it is available in all menus except the help viewer.
+All further toggles are available in the main menu only.)
 
 @item zero
 Toggles the presence of title bar and status bar.
@@ -1999,15 +1956,7 @@ The 'search for a file' menu in the file browser.
 The 'go to directory' menu in the file browser.
 
 @item execute
-The menu for inserting the output from an external command,
-or for filtering the buffer (or the marked region) through
-an external command, or for executing one of several tools.
-
-@item spell
-The menu of the integrated spell checker where the user can edit a misspelled word.
-
-@item linter
-The linter menu, which allows jumping through the linting messages.
+The menu for inserting the output from an external command.
 
 @item all
 A special name that encompasses all menus.  For @code{bind} it means
@@ -2020,44 +1969,43 @@ it means all menus where the specified @code{key} exists.
 @node Pico compatibility
 @chapter Pico compatibility
 
-@command{nano} emulates Pico quite closely, but there
+@command{zu} emulates Pico quite closely, but there
 are some differences between the two editors:
 
 @table @code
 
 @item Hard-Wrapping
-Unlike Pico, @command{nano} does not automatically hard-wrap the current
+Unlike Pico, @command{zu} does not automatically hard-wrap the current
 line when it becomes overlong during typing.  This hard-wrapping can be
 switched on with the @option{--breaklonglines} option.  With that option,
-@command{nano} by default breaks lines at screen width minus eight columns,
+@command{zu} by default breaks lines at screen width minus eight columns,
 whereas Pico does it at screen width minus six columns. You can make
-@command{nano} do as Pico by using @option{--fill=-6}.
+@command{zu} do as Pico by using @option{--fill=-6}.
 
 @item Scrolling
-By default, @command{nano} scrolls just one line (instead of half
+By default, @command{zu} scrolls just one line (instead of half
 a screen) when the cursor is moved to a line that is just out of view.
-And when paging up or down, @command{nano} keeps the cursor in the same
+And when paging up or down, @command{zu} keeps the cursor in the same
 screen position as much as possible, instead of always placing it on the
 first line of the viewport.  The Pico-like behavior can be obtained
 with the @option{--jumpyscrolling} option.
 
 @item Edit Area
 Pico never uses the line directly below the title bar, leaving it always
-blank.  @command{nano} includes this line in the editing area, in order
+blank.  @command{zu} includes this line in the editing area, in order
 to not waste space, and because in this way it is slightly clearer where
 the text starts.  If you are accustomed to this line being empty, you can
 get it back with the @option{--emptyline} option.
 
 @item Interactive Replace
 Instead of allowing you to replace either just one occurrence of a search
-string or all of them, @command{nano}'s replace function is interactive:
+string or all of them, @command{zu}'s replace function is interactive:
 it pauses at each found search string and asks whether to replace this
 instance.  You can then choose Yes, or No (skip this one), or All (don't
 ask any more), or Cancel (stop with replacing).
 
 @item Search and Replace History
-When the option @option{-H} or @option{--historylog} is given (or set in
-a nanorc file), text entered as search or replace strings is stored.
+Text entered as search or replace strings is remembered (but never saved).
 These strings can be accessed with the up/down arrow keys at their
 respective prompts, or you can
 type the first few characters and then use @kbd{Tab} to cycle through the
@@ -2065,7 +2013,7 @@ matching strings.  A retrieved string can subsequently be edited.
 
 @item Position History
 When the option @option{-P} or @option{--positionlog} is given (or set in
-a nanorc file), @command{nano} will store the position of the cursor
+a zurc file), @command{zu} will store the position of the cursor
 when you close a file, and will place the cursor in that position
 again when you later reopen the file.
 
@@ -2074,30 +2022,24 @@ The output of the "Display Cursor Position" command (@kbd{^C}) displays
 not only the current line and character position of the cursor,
 but also (between the two) the current column position.
 
-@item Spell Checking
-In the internal spell checker misspelled words are sorted alphabetically
-and trimmed for uniqueness, such that the strings 'Aplpe' and 'aplpe'
-will be offered for correction separately.
-
 @item Writing Selected Text to Files
 When using the Write-Out key (@kbd{^O}), text that has been selected using the
-marking key (@kbd{^^}) can not just be written out to a new (or existing) file,
-it can also be appended or prepended to an existing file.
+marking key (@kbd{^^}) can be written out to a new (or existing) file.
 
 @item Reading Text from a Command
-When using the Read-File key (@kbd{^R}), @command{nano} can not just read a file,
+When using the Read-File key (@kbd{^R}), @command{zu} can not just read a file,
 it can also read the output of a command to be run (@kbd{^X}).
 
 @item Reading from Working Directory
 By default, Pico reads files from the user's home directory (when
 using @kbd{^R}), but it writes files to the current working directory
-(when using @kbd{^O}).  @command{nano} makes this symmetrical: always reading
+(when using @kbd{^O}).  @command{zu} makes this symmetrical: always reading
 from and writing to the current working directory --- the directory
-that @command{nano} was started in.
+that @command{zu} was started in.
 
 @item File Browser
-In the file browser, @command{nano} does not implement the Add, Copy,
-Rename, and Delete commands that Pico provides.  In @command{nano} the
+In the file browser, @command{zu} does not implement the Add, Copy,
+Rename, and Delete commands that Pico provides.  In @command{zu} the
 browser is just a file browser, not a file manager.
 
 @item Toggles
@@ -2113,13 +2055,13 @@ Or see the list at the end of the main internal help text (@kbd{^G}) instead.
 @node Building and its options
 @chapter Building and its options
 
-Building @command{nano} from source is straightforward if you are
+Building @command{zu} from source is straightforward if you are
 familiar with compiling programs with autoconf support:
 
 @blankline
 @example
-  tar -xf nano-x.y.tar.gz
-  cd nano-x.y
+  tar -xf zu-x.y.z.tar.gz
+  cd zu-x.y.z
   ./configure
   make
   make install
@@ -2144,36 +2086,23 @@ Exclude the single-keystroke comment/uncomment function (@w{@kbd{M-3}}).
 @item --disable-extra
 Exclude the Easter egg: a crawl of major contributors.
 
-@item --disable-formatter
-Exclude the code for calling a formatting tool.
-
 @item --disable-help
 Exclude the help texts (@kbd{^G}).  This makes the binary much smaller,
 but also makes it difficult for new users to learn more than very basic
 things about using the editor.
 
 @item --disable-histories
-Exclude the code for handling the history files: the search and
+Exclude the code for handling the histories: the search and
 replace strings that were used, the commands that were executed,
 and the cursor position at which each file was closed.
-This also eliminates the @option{-H} and @option{-P} command-line
-options, which switch on the storing of search/replace strings,
-executed commands, and cursor positions.
+This also eliminates the @option{-H} and @option{-P} command-line options.
 
 @item --disable-justify
 Exclude the text-justification functions (@kbd{^J} and @kbd{M-J}).
 
-@item --disable-libmagic
-Exclude the code for using the library of magic-number tests (for
-determining the file type and thus which syntax to use for coloring ---
-in most cases the regexes for filename and header line will be enough).
-
 @item --disable-linenumbers
 Exclude the ability to show line numbers.  This also eliminates
 the @option{-l} command-line option, which turns line numbering on.
-
-@item --disable-linter
-Exclude the code for calling a linting tool.
 
 @item --disable-mouse
 Exclude all mouse functionality.  This also eliminates the @option{-m}
@@ -2184,24 +2113,20 @@ Exclude support for opening multiple files at a time and switching
 between them.  This also eliminates the @option{-F} command-line option,
 which causes a file to be read into a separate buffer by default.
 
-@item --disable-nanorc
-Exclude support for reading the nanorc files at startup.  With such
+@item --disable-zurc
+Exclude support for reading the zurc files at startup.  With such
 support, you can store custom settings in a system-wide and a per-user
-nanorc file rather than having to pass command-line options to get
-the desired behavior.  @xref{Nanorc files} for more info.
+zurc file rather than having to pass command-line options to get
+the desired behavior.  @xref{Zurc files} for more info.
 Disabling this also eliminates the @option{-I} command-line option,
-which inhibits the reading of nanorc files.
+which inhibits the reading of zurc files.
 
 @item --disable-operatingdir
 Exclude the code for setting an operating directory.  This also eliminates
 the @option{-o} command-line option, which sets the operating directory.
 
-@item --disable-speller
-Exclude the code for spell checking.  This also eliminates the @option{-s}
-command-line option, which allows specifying an alternate spell checker.
-
 @item --disable-tabcomp
-Exclude tab completion (when nano asks for a filename or search string
+Exclude tab completion (when zu asks for a filename or search string
 or replace string or command to execute).
 
 @item --disable-wordcomp
@@ -2222,11 +2147,11 @@ also when using the enabling counterpart of the above options together with
 
 @item --enable-debug
 Include some code for runtime debugging output.  This can get messy, so
-chances are you only want this feature when you're working on the nano source.
+chances are you only want this feature when you're working on the zu source.
 
 @item --disable-nls
 Exclude Native Language support.  This disables the use of any
-available GNU @command{nano} translations.
+available @command{zu} translations.
 
 @item --enable-utf8
 Include support for handling and displaying Unicode files.
@@ -2239,7 +2164,7 @@ You can use this or the previous option to override that detection.
 
 @item --enable-altrcname=@var{name}
 Use the file with the given @var{name} (in the user's home directory)
-as nano's settings file, instead of the default @code{.nanorc}.
+as zu's settings file, instead of the default @code{.zurc}.
 
 @end table
 

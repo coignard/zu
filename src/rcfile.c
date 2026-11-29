@@ -32,13 +32,15 @@
 #include <unistd.h>
 
 #ifndef RCFILE_NAME
-#define HOME_RC_NAME  ".nanorc"
-#define RCFILE_NAME  "nanorc"
+#define HOME_RC_NAME  ".zurc"
+#define RCFILE_NAME  "zurc"
 #else
 #define HOME_RC_NAME  RCFILE_NAME
 #endif
 
 static const rcoption rcopts[] = {
+	{"argonmemory", 0},
+	{"argonpasses", 0},
 	{"boldtext", BOLD_TEXT},
 #ifdef ENABLE_JUSTIFY
 	{"brackets", 0},
@@ -418,16 +420,10 @@ keystruct *strtosc(const char *input)
 #ifndef NANO_TINY
 	else if (!strcmp(input, "dosformat"))
 		s->func = dos_format;
-	else if (!strcmp(input, "append"))
-		s->func = append_it;
-	else if (!strcmp(input, "prepend"))
-		s->func = prepend_it;
 	else if (!strcmp(input, "backup"))
 		s->func = back_it_up;
 	else if (!strcmp(input, "flipexecute"))
 		s->func = flip_execute;
-	else if (!strcmp(input, "flippipe"))
-		s->func = flip_pipe;
 	else if (!strcmp(input, "flipconvert"))
 		s->func = flip_convert;
 #endif
@@ -1364,8 +1360,8 @@ static void check_vitals_mapped(void)
 				if (first_sc_for(inmenus[v], f->func) == NULL) {
 					jot_error(N_("No key is bound to function '%s' in menu '%s'. "
 								" Exiting.\n"), f->tag, menu_to_name(inmenus[v]));
-					die(_("If needed, use nano with the -I option "
-								"to adjust your nanorc settings.\n"));
+					die(_("If needed, use zu with the -I option "
+								"to adjust your zurc settings.\n"));
 				} else
 					break;
 			}
@@ -1606,6 +1602,19 @@ void parse_rcfile(FILE *rcstream, bool just_syntax, bool intros_only)
 			set_interface_color(FUNCTION_TAG, argument);
 		else
 #endif
+		if (strcmp(option, "argonmemory") == 0) {
+			if (!parse_num(argument, &argon_memory) ||
+						argon_memory < LEAST_MEMORY || argon_memory > MOST_MEMORY) {
+				jot_error(N_("Requested Argon2 memory \"%s\" is invalid"), argument);
+				argon_memory = LEAST_MEMORY;
+			}
+		} else if (strcmp(option, "argonpasses") == 0) {
+			if (!parse_num(argument, &argon_passes) ||
+						argon_passes < LEAST_PASSES || argon_passes > MOST_PASSES) {
+				jot_error(N_("Requested number of Argon2 passes \"%s\" is invalid"), argument);
+				argon_passes = LEAST_PASSES;
+			}
+		} else
 #ifdef ENABLE_OPERATINGDIR
 		if (strcmp(option, "operatingdir") == 0)
 			operating_dir = mallocstrcpy(operating_dir, argument);
@@ -1726,7 +1735,7 @@ void do_rcfiles(void)
 	} else {
 		const char *xdgconfdir;
 
-		if (have_nanorc(SYSCONFDIR, "/nanorc"))
+		if (have_nanorc(SYSCONFDIR, "/zurc"))
 			parse_one_nanorc();
 
 		get_homedir();
@@ -1735,8 +1744,8 @@ void do_rcfiles(void)
 		/* Now try to find a nanorc file in the user's home directory or in the
 		 * XDG configuration directories, and process the first one found. */
 		if (have_nanorc(homedir, "/" HOME_RC_NAME) ||
-					have_nanorc(xdgconfdir, "/nano/" RCFILE_NAME) ||
-					have_nanorc(homedir, "/.config/nano/" RCFILE_NAME))
+					have_nanorc(xdgconfdir, "/zu/" RCFILE_NAME) ||
+					have_nanorc(homedir, "/.config/zu/" RCFILE_NAME))
 			parse_one_nanorc();
 		else if (homedir == NULL && xdgconfdir == NULL)
 			jot_error(N_("I can't find my home directory!  Wah!"));

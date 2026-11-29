@@ -52,6 +52,8 @@ bool mute_modifiers = FALSE;
 
 bool we_are_running = FALSE;
 		/* Becomes TRUE as soon as all options and files have been read. */
+bool declined_to_open = FALSE;
+		/* Whether the user said no to opening a file, or gave no password. */
 bool more_than_one = FALSE;
 		/* Whether more than one buffer is or has been open. */
 bool report_size = TRUE;
@@ -201,6 +203,11 @@ char *word_chars = NULL;
 ssize_t tabsize = -1;
 		/* The width of a tab in spaces.  The default is set in main(). */
 
+ssize_t argon_memory = LEAST_MEMORY;
+		/* The memory in MiB that Argon2id uses for a new password. */
+ssize_t argon_passes = LEAST_PASSES;
+		/* The number of passes that Argon2id makes for a new password. */
+
 #ifndef NANO_TINY
 char *backup_dir = NULL;
 		/* The directory where we store backup files. */
@@ -328,11 +335,9 @@ void goto_dir(void)  {;}
 void do_nothing(void)  {;}
 void do_toggle(void)  {;}
 void dos_format(void)  {;}
-void append_it(void)  {;}
-void prepend_it(void)  {;}
+void change_password(void)  {;}
 void back_it_up(void)  {;}
 void flip_execute(void)  {;}
-void flip_pipe(void)  {;}
 void flip_convert(void)  {;}
 #endif
 #ifdef ENABLE_MULTIBUFFER
@@ -593,7 +598,7 @@ void shortcut_init(void)
 	 * they are best kept shorter than 56 characters, but may be longer. */
 	const char *cancel_gist = N_("Cancel the current function");
 	const char *help_gist = N_("Display this help text");
-	const char *exit_gist = N_("Close the current buffer / Exit from nano");
+	const char *exit_gist = N_("Close the current buffer / Exit from zu");
 	const char *writeout_gist =
 		N_("Write the current buffer (or the marked region) to disk");
 	const char *readfile_gist =
@@ -713,12 +718,9 @@ void shortcut_init(void)
 #endif
 #ifndef NANO_TINY
 	const char *dos_gist = N_("Toggle the use of DOS format");
-	const char *append_gist = N_("Toggle appending");
-	const char *prepend_gist = N_("Toggle prepending");
+	const char *password_gist = N_("Encrypt with a new password");
 	const char *backup_gist = N_("Toggle backing up of the original file");
 	const char *execute_gist = N_("Execute a function or an external command");
-	const char *pipe_gist =
-		N_("Pipe the current buffer (or marked region) to the command");
 #ifdef ENABLE_HISTORIES
 	const char *older_command_gist = N_("Recall the previous command");
 	const char *newer_command_gist = N_("Recall the next command");
@@ -779,8 +781,17 @@ void shortcut_init(void)
 			N_("Help"), WHENHELP(help_gist), TOGETHER);
 #endif
 
-	add_to_funcs(do_cancel, ((MMOST & ~MMAIN) | MYESNO),
+	add_to_funcs(do_enter, MPASSWORD,
+			/* TRANSLATORS: The next three strings are shown at the password prompt. */
+			N_("Confirm"), WHENHELP(enter_gist), TOGETHER);
+
+	add_to_funcs(do_cancel, ((MMOST & ~MMAIN) | MYESNO | MPASSWORD),
 			N_("Cancel"), WHENHELP(cancel_gist), BLANKAFTER);
+
+	add_to_funcs(cut_text, MPASSWORD,
+			N_("Clear Input"), WHENHELP(cut_gist), TOGETHER);
+	add_to_funcs(do_backspace, MPASSWORD,
+			N_("Erase Char"), WHENHELP(backspace_gist), BLANKAFTER);
 
 	add_to_funcs(do_exit, MMAIN,
 			exit_tag, WHENHELP(exit_gist), TOGETHER);
@@ -1146,10 +1157,6 @@ void shortcut_init(void)
 		add_to_funcs(flip_newbuffer, MINSERTFILE|MEXECUTE,
 				N_("New Buffer"), WHENHELP(newbuffer_gist), TOGETHER);
 #endif
-#ifndef NANO_TINY
-	add_to_funcs(flip_pipe, MEXECUTE,
-			N_("Pipe Text"), WHENHELP(pipe_gist), BLANKAFTER);
-#endif
 #ifdef ENABLE_SPELLER
 	add_to_funcs(do_spell, MEXECUTE,
 			/* TRANSLATORS: Try to keep the next four strings at most 10 characters. */
@@ -1172,19 +1179,15 @@ void shortcut_init(void)
 	add_to_funcs(dos_format, MWRITEFILE,
 			N_("DOS Format"), WHENHELP(dos_gist), TOGETHER);
 
-	/* If we're using restricted mode, the Append, Prepend, and Backup toggles
-	 * are disabled.  The first and second are not useful as they only allow
-	 * reduplicating the current file, and the third is not allowed as it
-	 * would write to a file not specified on the command line. */
+	/* If we're using restricted mode, the Backup toggle is disabled,
+	 * as it would write to a file not specified on the command line. */
 	if (!ISSET(RESTRICTED)) {
 		add_to_funcs(back_it_up, MWRITEFILE,
 				N_("Backup File"), WHENHELP(backup_gist), TOGETHER);
-
-		add_to_funcs(append_it, MWRITEFILE,
-				N_("Append"), WHENHELP(append_gist), TOGETHER);
-		add_to_funcs(prepend_it, MWRITEFILE,
-				N_("Prepend"), WHENHELP(prepend_gist), BLANKAFTER);
 	}
+
+	add_to_funcs(change_password, MWRITEFILE,
+			N_("Password"), WHENHELP(password_gist), BLANKAFTER);
 
 	add_to_funcs(flip_convert, MINSERTFILE,
 			N_("No Conversion"), WHENHELP(convert_gist), BLANKAFTER);
@@ -1249,7 +1252,7 @@ void shortcut_init(void)
 
 	/* Link key combos to functions in certain menus. */
 	add_to_sclist(MMOST|MBROWSER, "^M", '\r', do_enter);
-	add_to_sclist(MMOST|MBROWSER, "Enter", KEY_ENTER, do_enter);
+	add_to_sclist(MMOST|MBROWSER|MPASSWORD, "Enter", KEY_ENTER, do_enter);
 	add_to_sclist(MMOST, "^I", '\t', do_tab);
 	add_to_sclist(MMOST, "Tab", '\t', do_tab);
 	add_to_sclist(MMAIN|MBROWSER|MHELP, "^B", 0, do_search_backward);
@@ -1294,7 +1297,7 @@ void shortcut_init(void)
 		add_to_sclist(MMOST, "^H", '\b', do_backspace);
 		add_to_sclist(MMOST, "^D", 0, do_delete);
 	}
-	add_to_sclist(MMOST, "Bsp", KEY_BACKSPACE, do_backspace);
+	add_to_sclist(MMOST|MPASSWORD, "Bsp", KEY_BACKSPACE, do_backspace);
 	add_to_sclist(MMOST, "Sh-Del", SHIFT_DELETE, do_backspace);
 	add_to_sclist(MMOST, "Del", KEY_DC, do_delete);
 	add_to_sclist(MMAIN, "Ins", KEY_IC, do_insertfile);
@@ -1511,7 +1514,8 @@ void shortcut_init(void)
 #endif
 #endif /* !NANO_TINY */
 
-	add_to_sclist(((MMOST & ~MMAIN) | MYESNO), "^C", 0, do_cancel);
+	add_to_sclist(((MMOST & ~MMAIN) | MYESNO | MPASSWORD), "^C", 0, do_cancel);
+	add_to_sclist(MPASSWORD, "^U", 0, cut_text);
 
 	add_to_sclist(MWHEREIS|MREPLACE, "M-C", 0, case_sens_void);
 	add_to_sclist(MWHEREIS|MREPLACE, "M-R", 0, regexp_void);
@@ -1557,12 +1561,11 @@ void shortcut_init(void)
 		add_to_sclist(MWRITEFILE, "^Q", 0, discard_buffer);
 #ifndef NANO_TINY
 	add_to_sclist(MWRITEFILE, "M-D", 0, dos_format);
-	/* Only when not in restricted mode, allow making backups,
-	 * appending, prepending, and executing a command. */
+	add_to_sclist(MWRITEFILE, "M-P", 0, change_password);
+	/* Only when not in restricted mode, allow making backups
+	 * and executing a command. */
 	if (!ISSET(RESTRICTED) && !ISSET(VIEW_MODE)) {
 		add_to_sclist(MWRITEFILE, "M-B", 0, back_it_up);
-		add_to_sclist(MWRITEFILE, "M-A", 0, append_it);
-		add_to_sclist(MWRITEFILE, "M-P", 0, prepend_it);
 		add_to_sclist(MINSERTFILE|MEXECUTE, "^X", 0, flip_execute);
 	}
 	add_to_sclist(MINSERTFILE, "M-N", 0, flip_convert);
@@ -1570,9 +1573,6 @@ void shortcut_init(void)
 #ifdef ENABLE_MULTIBUFFER
 	if (!ISSET(RESTRICTED) && !ISSET(VIEW_MODE)) {
 		add_to_sclist(MINSERTFILE|MEXECUTE, "M-F", 0, flip_newbuffer);
-#ifndef NANO_TINY
-		add_to_sclist(MEXECUTE, "M-\\", 0, flip_pipe);
-#endif
 	}
 #endif
 	add_to_sclist(MBROWSER|MHELP, "^C", 0, do_exit);

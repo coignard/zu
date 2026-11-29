@@ -85,10 +85,10 @@ void help_init(void)
 		htx[0] = N_("Insert File Help Text\n\n "
 				"Type in the name of a file to be inserted into the "
 				"current file buffer at the current cursor "
-				"location.\n\n If you have compiled nano with multiple "
+				"location.\n\n If you have compiled zu with multiple "
 				"file buffer support, and enable multiple file buffers "
 				"with the -F or --multibuffer command line flags, the "
-				"Meta-F toggle, or a nanorc file, inserting a file "
+				"Meta-F toggle, or a zurc file, inserting a file "
 				"will cause it to be loaded into a separate buffer "
 				"(use Meta-< and > to switch between file buffers).  ");
 		htx[1] = N_("If you need another blank buffer, do not enter "
@@ -166,11 +166,9 @@ void help_init(void)
 		htx[0] = N_("Execute Command Help Text\n\n "
 				"This mode allows you to insert the output of a "
 				"command run by the shell into the current buffer (or "
-				"into a new buffer).  If the command is preceded by '|' "
-				"(the pipe symbol), the current contents of the buffer "
-				"(or marked region) will be piped to the command.  ");
+				"into a new buffer).  ");
 		htx[1] = N_("If you just need another blank buffer, do not enter any "
-				"command.\n\n You can also pick one of four tools, or cut a "
+				"command.\n\n You can also justify the entire buffer, or cut a "
 				"large piece of the buffer, or put the editor to sleep.\n\n");
 		htx[2] = N_(" The following function keys "
 				"are available at this prompt:\n\n");
@@ -187,10 +185,12 @@ void help_init(void)
 #endif /* !NANO_TINY */
 	else {
 		/* Default to the main help list. */
-		htx[0] = N_("Main nano help text\n\n "
-				"The nano editor is designed to emulate the "
-				"functionality and ease-of-use of the UW Pico text "
-				"editor.  There are four main sections of the editor.  "
+		htx[0] = N_("Main zu help text\n\n "
+				"The zu editor is a fork of GNU nano for editing "
+				"encrypted text files.  Like nano, it is designed to "
+				"emulate the functionality and ease-of-use of the UW "
+				"Pico text editor.  There are four main sections of "
+				"the editor.  "
 				"The top line shows the program version, the current "
 				"filename being edited, and whether or not the file "
 				"has been modified.  Next is the main editor window "
@@ -434,7 +434,7 @@ void show_help(void)
 	spotlighted = FALSE;
 #endif
 #ifdef ENABLE_COLOR
-	syntaxstr = "nanohelp";
+	syntaxstr = "zuhelp";
 #endif
 	curs_set(0);
 

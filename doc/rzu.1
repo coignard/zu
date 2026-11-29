@@ -16,40 +16,39 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH RNANO 1 "October 2026" "GNU nano 9.3"
+.TH RZU 1 "November 2026" "zu 0.1.0"
 
 .SH NAME
-rnano \- a restricted nano
+rzu \- a restricted zu
 
 .SH SYNOPSIS
-.B rnano
+.B rzu
 .RI [ options "] [[\fB+" line [\fB, column "]] " file ]...
 
 .SH DESCRIPTION
-\fBrnano\fR runs the \fBnano\fR editor in restricted mode.  This allows
+\fBrzu\fR runs the \fBzu\fR editor in restricted mode.  This allows
 editing only the \fIfile\fR (or files) specified on the command line.
 .sp
-In restricted mode, \fBnano\fR will:
+In restricted mode, \fBzu\fR will:
 .RS 4
 .IP \[bu] 2
 not make backups;
+.IP \[bu]
+not write any \fI.save\fR file, neither when saving nor in an emergency
+(so saving over an existing file first asks for confirmation);
 .IP \[bu]
 not read nor write the history files;
 .IP \[bu]
 not allow suspending;
 .IP \[bu]
-not allow spell checking;
-.IP \[bu]
 not allow running any command in the shell;
 .IP \[bu]
 not allow saving the current buffer under a different name;
 .IP \[bu]
-not allow inserting another file or opening a new buffer;
-.IP \[bu]
-not allow appending or prepending to any file.
+not allow inserting another file or opening a new buffer.
 .RE
 .sp
-As an exception, before the specified file or files, the \fInanorc\fR files
+As an exception, before the specified file or files, the \fIzurc\fR files
 are read, to allow customization.  If customization should not be allowed,
 use option \fB\-I\fR (\fB\-\-ignorercfiles\fR) as well.
 .sp
@@ -64,14 +63,14 @@ option \fB\-o\fR (\fB\-\-operatingdir\fR).
 .BR \-h ", " \-\-help
 Show the available command-line options and exit.
 .P
-For all existing options, see the \fBnano\fR(1) man page.
+For all existing options, see the \fBzu\fR(1) man page.
 
 .SH BUGS
 Please report bugs via
-.IR https://savannah.gnu.org/bugs/?group=nano .
+.IR https://github.com/coignard/zu/issues .
 
 .SH HOMEPAGE
-.I https://nano-editor.org/
+.I https://coignard.org/zu
 
 .SH SEE ALSO
-.BR nano (1)
+.BR zu (1)

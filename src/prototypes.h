@@ -36,6 +36,7 @@ extern bool shift_held;
 extern bool mute_modifiers;
 
 extern bool we_are_running;
+extern bool declined_to_open;
 extern bool more_than_one;
 extern bool report_size;
 
@@ -136,6 +137,9 @@ extern regex_t quotereg;
 extern char *word_chars;
 
 extern ssize_t tabsize;
+
+extern ssize_t argon_memory;
+extern ssize_t argon_passes;
 
 #ifndef NANO_TINY
 extern char *backup_dir;
@@ -281,6 +285,15 @@ void copy_marked_region(void);
 void copy_text(void);
 void paste_text(void);
 
+/* Most functions in crypto.c. */
+bool is_encrypted(int fd);
+bool has_valid_header(const unsigned char *data, size_t length);
+void make_header(unsigned char *header);
+unsigned char *derive_key(const char *password, const unsigned char *header);
+FILE *decrypted_stream(int fd, const unsigned char *data, size_t length, const unsigned char *key);
+FILE *encrypting_stream(int fd, int spare, bool *touched, const unsigned char *key,
+		const unsigned char *header, size_t size);
+
 /* Most functions in files.c. */
 void make_new_buffer(void);
 #ifndef NANO_TINY
@@ -312,6 +325,8 @@ bool outside_of_confinement(const char *currpath, bool allow_tabcomp);
 void init_backup_dir(void);
 #endif
 int copy_file(FILE *inn, FILE *out, bool close_out);
+bool change_key(const char *name);
+bool give_key_to_new_buffer(const char *name);
 bool write_file(const char *name, FILE *thefile, writing_type method, bool annotate);
 #ifndef NANO_TINY
 bool write_region_to_file(const char *name, FILE *stream, writing_type method);
@@ -452,10 +467,10 @@ void inject(char *burst, size_t count);
 /* Most functions in prompt.c. */
 size_t get_statusbar_page_start(size_t base, size_t column);
 void put_cursor_at_end_of_answer(void);
-void add_or_remove_pipe_symbol_from_answer(void);
 int do_prompt(int menu, const char *provided, linestruct **history_list,
 		void (*refresh_func)(void), const char *msg, ...);
 int ask_user(bool withall, const char *question);
+char *get_password(const char *format, ...);
 
 /* Most functions in rcfile.c. */
 #if defined(ENABLE_NANORC) || defined(ENABLE_HISTORIES)
@@ -598,6 +613,10 @@ linestruct *line_from_number(ssize_t number);
 #endif
 
 /* Most functions in winio.c. */
+void discard_typeahead(void);
+#ifdef __APPLE__
+void secure_keyboard(bool on);
+#endif
 #ifndef NANO_TINY
 void record_macro(void);
 void run_macro(void);
@@ -680,11 +699,9 @@ void goto_dir(void);
 void do_nothing(void);
 void do_toggle(void);
 void dos_format(void);
-void append_it(void);
-void prepend_it(void);
+void change_password(void);
 void back_it_up(void);
 void flip_execute(void);
-void flip_pipe(void);
 void flip_convert(void);
 #endif
 #ifdef ENABLE_MULTIBUFFER

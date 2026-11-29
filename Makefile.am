@@ -12,6 +12,6 @@ ACLOCAL_AMFLAGS = -I m4
 
 showinfo:
 	@ echo
-	@ echo "  The global nanorc file is: @sysconfdir@/nanorc"
+	@ echo "  The global zurc file is: @sysconfdir@/zurc"
 	@ echo "  Syntaxes get installed in: @PKGDATADIR@/"
 	@ echo

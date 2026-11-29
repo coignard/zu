@@ -16,22 +16,36 @@
 .\"   Documentation License along with this program.  If not, see
 .\"   <https://www.gnu.org/licenses/>.
 .\"
-.TH NANO 1 "October 2026" "GNU nano 9.3"
+.TH ZU 1 "November 2026" "zu 0.1.0"
 
 .SH NAME
-nano \- Nano's ANOther text editor, inspired by Pico
+zu \- fork of GNU nano for editing encrypted text files
 
 .SH SYNOPSIS
-.B nano
+.B zu
 .RI [ options "] [[\fB+" line [\fB, column "]] " file ]...
 .sp
-.BR nano " [" \fIoptions "] [[" + [ crCR ]{ / | ? } \fIstring "] " \fIfile ]...
+.BR zu " [" \fIoptions "] [[" + [ crCR ]{ / | ? } \fIstring "] " \fIfile ]...
 
 .SH DESCRIPTION
-\fBnano\fR is a small and friendly text editor.  It copies the look and feel
+\fBzu\fR is a small and friendly text editor.  It copies the look and feel
 of Pico, but is free software, and implements a few features that Pico
 lacks, such as: opening multiple files, scrolling per line, undo/redo,
 syntax coloring, line numbering, and soft-wrapping overlong lines.
+.sp
+Every file is saved encrypted, with XChaCha20-Poly1305 and a key derived
+from a password with Argon2id.  When opening an encrypted file, \fBzu\fR
+asks for its password; when opening anything else (a new file, an
+unencrypted file, standard input, or an empty buffer), it asks right away
+for a new password, twice, so that the buffer can be saved at any time,
+also in an emergency.  Cancelling the prompt leaves the buffer unopened;
+when at startup no buffer is left, \fBzu\fR quits.  In view mode, where
+nothing can be changed, no new password is asked for.  An unencrypted file
+is read as is and gets encrypted when saved.  \fBM\-P\fR at the Write Out
+prompt gives the buffer a new password.  Passwords are read straight from
+the terminal, also when standard input is a pipe, and are not shown.
+New files are readable only by their owner.  On macOS, the keystrokes are
+shielded from other programs while the terminal has the focus.
 .sp
 When giving a filename on the command line, the cursor can be put on a
 specific line by adding the line number with a plus sign (\fB+\fR) before
@@ -48,23 +62,23 @@ it needs to be enclosed in quotes.  To give an example: to open a file at
 the first occurrence of the word "Foo", you would do:
 .sp
 .RS 4
-.BI "nano +c/Foo " file
+.BI "zu +c/Foo " file
 .RE
 .sp
 As a special case: if instead of a filename a dash (\fB\-\fR) is given,
-\fBnano\fR will read data from standard input.
+\fBzu\fR will read data from standard input.
 
 .SH NOTICES
-Since version 9.0, all lines are scrolled horizontally together
+Since nano 9.0, all lines are scrolled horizontally together
 (when the cursor approaches the edge), by just the amount needed,
 instead of scrolling only the current line by a large step.
 If you prefer the old behavior, you can use \fB\-\-\%solo\fR on the
-command line or \fBset \%solosidescroll\fR in your \fInanorc\fR.
+command line or \fBset \%solosidescroll\fR in your \fIzurc\fR.
 .sp
-Also since version 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
+Also since nano 9.0, keystrokes \fBM\-<\fR and \fBM\->\fR have
 been reassigned to the \fB\%scrollleft\fR and \fB\%scrollright\fR functions.
-If you want those keystrokes to do what they did before version 9.0,
-add these two lines at the end of your \fInanorc\fR file:
+If you want those keystrokes to do what they did before nano 9.0,
+add these two lines at the end of your \fIzurc\fR file:
 .sp
 .RS 4
 .B bind M\-< prevbuf main
@@ -72,20 +86,16 @@ add these two lines at the end of your \fInanorc\fR file:
 .B bind M\-> nextbuf main
 .RE
 .sp
-Since version 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
+Since nano 8.0, to be newcomer friendly, \fB^F\fR starts a forward search,
 \fB^B\fR starts a backward search, \fBM\-F\fR searches the next occurrence
 forward, and \fBM\-B\fR searches the next occurrence backward.  If you want
-those keystrokes to do what they did before version 8.0, add the following
-four lines at the end of your \fInanorc\fR file:
+\fB^F\fR and \fB^B\fR to do what they did before nano 8.0, add the following
+two lines at the end of your \fIzurc\fR file:
 .sp
 .RS 4
 .B bind ^F forward main
 .br
 .B bind ^B back main
-.br
-.B bind M\-F formatter main
-.br
-.B bind M\-B linter main
 .RE
 .sp
 
@@ -102,8 +112,7 @@ contents of the cutbuffer at the current cursor position.
 When a more precise piece of text needs to be cut or copied, you can mark
 its start with \fB^6\fR, move the cursor to its end (the marked text is
 highlighted), and then use \fB^K\fR to cut it, or \fBM\-6\fR to copy it to
-the cutbuffer.  You can also save the marked text to a file with \fB^O\fR,
-or spell check it with \fB^T^T\fR.
+the cutbuffer.  You can also save the marked text to a file with \fB^O\fR.
 .sp
 On some terminals, text can be selected also by holding down Shift while
 using the arrow keys.  Holding down the Ctrl or Alt key too increases
@@ -118,10 +127,10 @@ A literal control code (except \fB^J\fR) can be inserted by typing
 .sp
 The two lines at the bottom of the screen show some important commands;
 the built-in help (\fB^G\fR) lists all the available ones.
-The default key bindings can be changed via a \fInanorc\fR file \[em] see
-.BR nanorc (5).
+The default key bindings can be changed via a \fIzurc\fR file \[em] see
+.BR zurc (5).
 .sp
-With \fB^S^X\fR you can save the buffer and exit from \fBnano\fR.
+With \fB^S^X\fR you can save the buffer and exit from \fBzu\fR.
 
 .SH OPTIONS
 .TP
@@ -134,6 +143,7 @@ already at that position, it jumps to the true beginning of the line.
 .BR \-B ", " \-\-backup
 When saving a file, back up the previous version of it, using the current
 filename suffixed with a tilde (\fB\[ti]\fR).
+Only a file that is encrypted already gets backed up.
 .TP
 .BI \-C " directory\fR, " \-\-backupdir= directory
 Make and keep not just one backup file, but make and keep a uniquely numbered
@@ -145,7 +155,7 @@ For the interface, use bold instead of reverse video.
 This can be overridden for specific elements by setting the options
 \fB\%titlecolor\fR, \fB\%statuscolor\fR, \fB\%promptcolor\fR,
 \fB\%minicolor\fR, \fB\%keycolor\fR, \fB\%numbercolor\fR, and/or
-\fB\%selectedcolor\fR in your \fInanorc\fR file.  See \fBnanorc\fR(5).
+\fB\%selectedcolor\fR in your \fIzurc\fR file.  See \fBzurc\fR(5).
 .TP
 .BR \-E ", " \-\-tabstospaces
 Convert each typed tab to spaces \[em] to the number of spaces
@@ -160,16 +170,16 @@ Read a file into a new buffer by default.
 Use vim-style file locking when editing files.
 .TP
 .BR \-H ", " \-\-historylog
-Save the last hundred search strings and replacement strings and
-executed commands, so they can be easily reused in later sessions.
+Ignored: search strings, replacement strings, and executed commands
+are never saved, as they could reveal what an encrypted file contains.
 .TP
 .BR \-I ", " \-\-ignorercfiles
-Don't look at the system's \fInanorc\fR nor at the user's \fInanorc\fR.
+Don't look at the system's \fIzurc\fR nor at the user's \fIzurc\fR.
 .TP
 .BI \-J " number\fR, " \-\-guidestripe= number
 Draw a vertical stripe at the given column, to help judge the width of the
 text.  (The color of the stripe can be changed with \fBset \%stripecolor\fR
-in your \fInanorc\fR file.)
+in your \fIzurc\fR file.)
 .TP
 .BR \-K ", " \-\-rawsequences
 Interpret escape sequences directly, instead of asking \fI\%ncurses\fR
@@ -177,7 +187,7 @@ to translate them.  (If you need this option to get some keys to work
 properly, it means that the \fI\%terminfo\fR terminal description that
 is used does not fully match the actual behavior of your terminal.
 This can happen when you ssh into a BSD machine, for example.)
-Using this option disables \fBnano\fR's mouse support.
+Using this option disables \fBzu\fR's mouse support.
 .TP
 .BR \-L ", " \-\-nonewlines
 Don't automatically add a newline when a text does not end with one.
@@ -209,11 +219,13 @@ email, and to rewrap blocks of line comments when writing source code.
 .BR \-R ", " \-\-restricted
 Read and write only the \fIfile\fR (or files) specified on the command line.
 This means: don't read or write the history files; don't allow suspending;
-don't allow spell checking; don't allow executing any command in the shell;
-don't allow the current buffer to be saved under a different name; don't
-allow appending or prepending to any file; and don't make backup files.
+don't allow executing any command in the shell;
+don't allow the current buffer to be saved under a different name;
+don't write any \fI.save\fR file, neither when saving nor in an emergency
+(so saving over an existing file first asks for confirmation);
+and don't make backup files.
 .sp
-As an exception, before the specified file or files, the \fInanorc\fR files
+As an exception, before the specified file or files, the \fIzurc\fR files
 are read, to allow customization.  If customization should not be allowed,
 use option \fB\-I\fR (\fB\-\-\%ignorercfiles\fR) as well.
 .sp
@@ -223,8 +235,8 @@ under any name, except that existing files may not be overwritten.
 If the places where this new file may be created should be limited,
 then use option \fB\-o\fR (\fB\-\-\%operatingdir\fR) as well.
 .sp
-Restricted mode can also be activated by invoking \fBnano\fR
-with a name beginning with 'r' (for example: \fBrnano\fR).
+Restricted mode can also be activated by invoking \fBzu\fR
+with a name beginning with 'r' (for example: \fBrzu\fR).
 .TP
 .BR \-S ", " \-\-softwrap
 Display over multiple screen rows lines that exceed the screen's width.
@@ -257,7 +269,7 @@ probably want to omit \fB\-W\fR (\fB\-\-\%wordbounds\fR).
 .TP
 .BI \-Y " name\fR, " \-\-syntax= name
 Specify the name of the syntax highlighting to use from among the ones
-defined in the \fInanorc\fR files.
+defined in the \fIzurc\fR files.
 .TP
 .BR \-Z ", " \-\-zap
 Let an unmodified Backspace or Delete erase the marked region
@@ -288,8 +300,8 @@ system either Backspace acts like Delete or Delete acts like Backspace.
 Do not use the line below the title bar, leaving it entirely blank.
 .TP
 .BI \-f " file\fR, " \-\-rcfile= file
-Read only this \fIfile\fR for setting \fBnano\fR's options, instead of reading
-both the system-wide and the user's \fInanorc\fR files.
+Read only this \fIfile\fR for setting \fBzu\fR's options, instead of reading
+both the system-wide and the user's \fIzurc\fR files.
 .TP
 .BR \-g ", " \-\-showcursor
 Make the cursor visible in the file browser (putting it on the
@@ -329,9 +341,9 @@ the Shift key.)
 .TP
 .BR \-n ", " \-\-noread
 Treat any name given on the command line as a new file.  This allows
-\fBnano\fR to write to named pipes: it starts with a blank buffer,
+\fBzu\fR to write to named pipes: it starts with a blank buffer,
 and writes to the pipe when the user saves the \[lq]file\[rq].  This way
-\fBnano\fR can be used as an editor in combination with for instance
+\fBzu\fR can be used as an editor in combination with for instance
 \fBgpg\fR without having to write sensitive data to disk first.
 .TP
 .BI \-o " directory\fR, " \-\-operatingdir= directory
@@ -355,15 +367,11 @@ at the width of the screen minus \fI\%number\fR columns, allowing the wrap
 point to vary along with the width of the screen if the screen is resized.
 The default value is \fB\-8\fR.
 .TP
-.B "\-s ""\fIprogram\fR [\fIargument \fR...]\fB""\fR, \fB\-\-speller=""\fIprogram\fR [\fIargument \fR...]\fB"""
-Use this command to perform spell checking and correcting, instead of
-using the built-in corrector that calls \fB\%hunspell\fR(1) or \fBspell\fR(1).
-.TP
 .BR \-t ", " \-\-saveonexit
 Save a changed buffer without prompting (when exiting with \fB^X\fR).
 .TP
 .BR \-u ", " \-\-unix
-Save a file by default in Unix format.  This overrides \fBnano\fR's
+Save a file by default in Unix format.  This overrides \fBzu\fR's
 default behavior of saving a file in the format that it had.
 (This option has no effect when you also use \fB\-\-\%noconvert\fR.)
 .TP
@@ -385,10 +393,6 @@ Make Ctrl+Right and Ctrl+Delete stop at word ends instead of beginnings.
 .TP
 .BR \-z ", " \-\-listsyntaxes
 List the names of the available syntaxes and exit.
-.TP
-.BR \-! ", " \-\-magic
-When neither the file's name nor its first line give a clue,
-try using \fI\%libmagic\fR to determine the applicable syntax.
 .TP
 .BR \-@ ", " \-\-colonparsing
 When a filename given on the command line ends in a colon plus digits
@@ -439,7 +443,7 @@ current line sideways by a large amount, instead of scrolling all visible lines
 sideways by just the amount needed to keep the cursor in view.
 This latter whole-window smooth sideways scrolling is the new default behavior.
 The single-line jerky sideways scrolling enabled by this option was the old
-behavior \[em] the only behavior that \fBnano\fR knew.
+behavior \[em] the only behavior that nano knew.
 .TP
 .BR \-/ ", " \-\-modernbindings
 Use key bindings similar to the ones that most modern programs use:
@@ -456,27 +460,27 @@ Note that this option overrides option \fB\-p\fR (\fB\-\-\%preserve\fR).
 
 .SH TOGGLES
 Several of the above options can be switched on and off also while
-\fBnano\fR is running.  For example, \fBM\-L\fR toggles the
+\fBzu\fR is running.  For example, \fBM\-L\fR toggles the
 hard-wrapping of long lines, \fBM\-S\fR toggles soft-wrapping,
 \fBM\-N\fR toggles line numbers, \fBM\-M\fR toggles the mouse,
 \fBM\-I\fR auto-indentation, and \fBM\-X\fR the help lines.
 See at the end of the \fB^G\fR help text for a complete list.
 .sp
 The \fBM\-X\fR toggle is special: it works in all menus except
-the help viewer and the linter.  All other toggles work in
+the help viewer.  All other toggles work in
 the main menu only.
 
 .SH FILES
-When \fB\-\-\%rcfile\fR is given, \fBnano\fR reads just the specified file
+When \fB\-\-\%rcfile\fR is given, \fBzu\fR reads just the specified file
 for setting its options and syntaxes and key bindings.  Without that
-option, \fBnano\fR reads two configuration files: first the system's
-\fInanorc\fR (if it exists), and then the user's \fInanorc\fR (if it
-exists), either \fI\%\[ti]/.nanorc\fR or \fI\%$XDG_CONFIG_HOME/\:nano/\:nanorc\fR
-or \fI\%\[ti]/.config/\:nano/\:nanorc\fR, whichever is encountered first.  See
-.BR nanorc (5)
+option, \fBzu\fR reads two configuration files: first the system's
+\fIzurc\fR (if it exists), and then the user's \fIzurc\fR (if it
+exists), either \fI\%\[ti]/.zurc\fR or \fI\%$XDG_CONFIG_HOME/\:zu/\:zurc\fR
+or \fI\%\[ti]/.config/\:zu/\:zurc\fR, whichever is encountered first.  See
+.BR zurc (5)
 for more information on the possible contents of those files.
 .sp
-See \fI/usr/\:share/\:nano/\fR and \fI/usr/\:share/\:nano/\:extra/\fR
+See \fI/usr/\:share/\:zu/\fR and \fI/usr/\:share/\:zu/\:extra/\fR
 for available syntax-coloring definitions.
 
 .SH EXIT STATUS
@@ -488,40 +492,40 @@ The editor finished normally.
 An invalid option or option argument was given.
 .TP
 .B 2
-The last open buffer was discarded (with \fB^O^Q\fR or \fB^X^Q\fR).
+The last open buffer was discarded (with \fB^O^Q\fR or \fB^X^Q\fR),
+or no buffer got opened because a password prompt was cancelled.
 
 .SH NOTES
 Suspension is enabled by default, reachable via \fB^T^Z\fR.
-(If you want a plain \fB^Z\fR to suspend nano, add
-\fBbind ^Z suspend main\fR to your \fInanorc\fR.)
+(If you want a plain \fB^Z\fR to suspend zu, add
+\fBbind ^Z suspend main\fR to your \fIzurc\fR.)
 .sp
 At a Yes-No prompt, \fB^Y\fR can be used for "Yes", \fB^N\fR for "No",
 and \fB^A\fR for "All".
 (And when exiting, \fB^Q\fR can be used for "Quit with error".)
 These unlisted bindings work in any locale.
 .sp
-When you want to copy marked text from \fBnano\fR to the system's clipboard,
-see one of the examples in the \fBnanorc\fR(5) man page.
-.sp
-If no alternative spell checker command is specified on the command
-line nor in one of the \fInanorc\fR files, \fBnano\fR checks the
-\fBSPELL\fR environment variable for one.
-.sp
-In some cases \fBnano\fR tries to dump the buffer into an emergency file.
-This happens mainly if \fBnano\fR receives a SIGHUP or SIGTERM or runs out
-of memory.  It writes the buffer into a file named \fI\%nano.save\fR if the
+In some cases \fBzu\fR tries to dump the buffer into an emergency file.
+This happens mainly if \fBzu\fR receives a SIGHUP or SIGTERM or runs out
+of memory.  It writes the buffer into a file named \fI\%zu.<pid>.save\fR if the
 buffer didn't have a name already, or adds a ".save" suffix to the current
 filename.  If an emergency file with that name already exists in the
 current directory, it adds ".save" plus a number (for example: ".save.1") to
 the current filename in order to make it unique.  When multiple buffers are
-open, \fBnano\fR writes each modified buffer to its respective emergency file.
+open, \fBzu\fR writes each modified buffer to its respective emergency file.
+Emergency files are encrypted with the password of the buffer, which every
+buffer gets when it is opened.
+When saving an existing file, \fBzu\fR first writes the full text to a file
+with the name that an emergency file would get, and only then over the file
+itself, after which that extra file is deleted.  So when a save gets
+interrupted, the text can be found there.  When the directory of the file
+does not allow this extra file, it is made in the home directory instead.
+When it cannot be made at all, and always in restricted mode, \fBzu\fR asks
+before writing over the file without such a copy, as an encrypted file that
+was cut short cannot be decrypted.
 .sp
 The complete manual is maintained in Texinfo format.
-You can read it with \fBinfo nano\fR, or at
-.IR https://nano\-editor.org/dist/latest/nano.html .
-.sp
-If you have any question about how to use \fBnano\fR in some specific
-situation, you can ask on \fIhelp\-nano@gnu.org\fR.
+You can read it with \fBinfo zu\fR.
 
 .SH BUGS
 The recording and playback of keyboard macros works correctly only on a
@@ -530,16 +534,16 @@ not by default distinguish modified from unmodified arrow keys.
 .sp
 Please report any other bugs that you encounter via:
 .br
-.IR https://savannah.gnu.org/bugs/?group=nano .
+.IR https://github.com/coignard/zu/issues .
 .sp
-When \fBnano\fR crashes, it saves any modified buffers to emergency \fI.save\fR files.
+When \fBzu\fR crashes, it saves any modified buffers to emergency \fI.save\fR files.
 If you are able to reproduce the crash and you want to get a backtrace, define
-the environment variable \fBNANO_NOCATCH\fR.
+the environment variable \fBZU_NOCATCH\fR.
 
 .SH HOMEPAGE
-.I https://nano\-editor.org/
+.I https://coignard.org/zu
 
 .SH SEE ALSO
-.BR nanorc (5)
+.BR zurc (5)
 .sp
-\fI/usr/share/doc/nano/\fR (or equivalent on your system)
+\fI/usr/share/doc/zu/\fR (or equivalent on your system)

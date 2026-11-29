@@ -21,7 +21,11 @@
 
 #include "prototypes.h"
 
+#include <errno.h>
+#include <sodium.h>
 #include <string.h>
+#include <termios.h>
+#include <unistd.h>
 
 static char *prompt = NULL;
 		/* The prompt string used for status-bar questions. */
@@ -392,22 +396,131 @@ void draw_the_promptbar(void)
 	wnoutrefresh(footwin);
 }
 
-#ifndef NANO_TINY
-/* Remove or add the pipe character at the answer's head. */
-void add_or_remove_pipe_symbol_from_answer(void)
+/* Read a password straight from the terminal, without echoing it, into locked
+ * memory, and return it -- or NULL when the user cancels with ^C.  A password
+ * can be 1023 bytes long, the longest line that macOS lets through.  It is
+ * read from the terminal itself, as standard input may still be a pipe. */
+char *get_password(const char *format, ...)
 {
-	if (*answer == '|') {
-		memmove(answer, answer + 1, strlen(answer));
-		if (typing_x > 0)
-			typing_x--;
-	} else {
-		answer = nrealloc(answer, strlen(answer) + 2);
-		memmove(answer + 1, answer, strlen(answer) + 1);
-		*answer = '|';
-		typing_x++;
+	enum { PLAIN, ESCAPE, CSI, SS3, ACCEPTED, CANCELLED } state = PLAIN;
+	char *question = nmalloc(COLS * MAXCHARLEN + 1);
+	char *password = sodium_malloc(1024);
+	struct termios settings, secret;
+	bool parameters = FALSE;
+	bool in_line_mode = FALSE;
+	unsigned char byte;
+	size_t length = 0;
+	int skip = 0, tty;
+	va_list ap;
+
+	if (password == NULL)
+		die(_("Zu is out of memory!\n"));
+
+	va_start(ap, format);
+	vsnprintf(question, COLS * MAXCHARLEN + 1, format, ap);
+	va_end(ap);
+
+	/* Let an alert that was just shown be read, before the prompt hides it. */
+	if (lastmessage == ALERT) {
+		napms(1500);
+		lastmessage = VACUUM;
 	}
+
+	bottombars(MPASSWORD);
+	wattron(footwin, interface_color_pair[PROMPT_BAR]);
+	mvwprintw(footwin, 0, 0, "%*s", COLS, " ");
+	mvwaddnstr(footwin, 0, 0, question, actual_x(question, (COLS < 3) ? 0 : COLS - 3));
+	waddstr(footwin, ": ");
+	wattroff(footwin, interface_color_pair[PROMPT_BAR]);
+	wnoutrefresh(footwin);
+	curs_set(1);
+	doupdate();
+	free(question);
+
+	discard_typeahead();
+
+	/* Let the Enter key on the numeric keypad send a plain Enter. */
+	keypad(footwin, FALSE);
+
+	/* Read in line mode without echo, which terminals recognize as a password
+	 * prompt.  Leave ^U to the kernel, as it still takes its editing keys when
+	 * a line is full, but do the erasing here, per character.  And let ^C end
+	 * a line.  Without a terminal, there is no password. */
+	tty = open("/dev/tty", O_RDONLY);
+	if (tty < 0)
+		tty = STDIN_FILENO;
+
+	if (tcgetattr(tty, &settings) < 0)
+		state = CANCELLED;
+	else {
+		secret = settings;
+		secret.c_lflag |= ICANON;
+		secret.c_lflag &= ~(ECHO | ECHONL | ISIG | IEXTEN);
+		secret.c_iflag |= ICRNL;
+		secret.c_cc[VERASE] = secret.c_cc[VEOF] = _POSIX_VDISABLE;
+		secret.c_cc[VKILL] = 0x15;
+		secret.c_cc[VEOL] = 0x03;
+		in_line_mode = (tcsetattr(tty, TCSAFLUSH, &secret) == 0);
+		if (!in_line_mode)
+			state = CANCELLED;
+	}
+
+	while (state != ACCEPTED && state != CANCELLED) {
+		ssize_t got = read(tty, &byte, 1);
+
+		if (got < 0 && errno == EINTR)
+			continue;
+		else if (got <= 0)
+			state = CANCELLED;
+		else if (skip > 0)
+			skip--;
+		else if ((state == CSI || state == SS3) && byte >= 0x20 && byte < 0x40)
+			parameters = TRUE;
+		else if ((state == CSI || state == SS3) && byte >= 0x40 && byte < 0x7F) {
+			/* In an X10 mouse report, three raw bytes follow the M. */
+			skip = (state == CSI && byte == 'M' && !parameters) ? 3 : 0;
+			state = PLAIN;
+		} else if (state == ESCAPE && (byte == '[' || byte == 'O')) {
+			state = (byte == '[') ? CSI : SS3;
+			parameters = FALSE;
+		} else if (byte == ESC_CODE)
+			state = ESCAPE;
+		else if (byte == 0x03)
+			state = CANCELLED;
+		else if (byte == '\n')
+			state = ACCEPTED;
+		else {
+			if (byte == DEL_CODE || byte == '\b') {
+				while (using_utf8 && length > 0 && (password[length - 1] & 0xC0) == 0x80)
+					length--;
+				if (length > 0)
+					length--;
+			} else if (byte >= 0x20 && length < 1023)
+				password[length++] = byte;
+			state = PLAIN;
+		}
+	}
+
+	if (in_line_mode)
+		tcsetattr(tty, TCSAFLUSH, &settings);
+	if (tty != STDIN_FILENO)
+		close(tty);
+
+	keypad(footwin, !ISSET(RAW_SEQUENCES));
+	curs_set(0);
+
+	/* Do not leave the prompt behind when no message follows. */
+	wipe_statusbar();
+
+	if (state == CANCELLED) {
+		sodium_free(password);
+		return NULL;
+	}
+
+	password[length] = '\0';
+
+	return password;
 }
-#endif
 
 /* Get a string of input at the status-bar prompt. */
 functionptrtype acquire_an_answer(int *actual, bool *listed,

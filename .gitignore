@@ -13,7 +13,7 @@ core
 .gdb_history
 .gdbinit
 
-/src/nano
+/src/zu
 /src/revision.h
 
 /ABOUT-NLS

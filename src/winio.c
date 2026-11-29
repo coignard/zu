@@ -77,6 +77,30 @@ static size_t macro_length = 0;
 static size_t milestone = 0;
 		/* Where the last burst of recorded keystrokes started. */
 
+#ifdef __APPLE__
+int EnableSecureEventInput(void);
+int DisableSecureEventInput(void);
+
+static bool focused = TRUE;
+		/* Whether the terminal has the focus, as far as we know. */
+
+/* Shield the keystrokes from other processes while the terminal has the
+ * focus, when on is TRUE, and stop shielding them otherwise. */
+void secure_keyboard(bool on)
+{
+	static bool shielded = FALSE;
+
+	on = on && focused;
+
+	if (on && !shielded)
+		EnableSecureEventInput();
+	else if (!on && shielded)
+		DisableSecureEventInput();
+
+	shielded = on;
+}
+#endif
+
 /* Start or stop the recording of keystrokes. */
 void record_macro(void)
 {
@@ -318,6 +342,23 @@ void read_keys_from(WINDOW *frame)
 		fprintf(stderr, " %3x", key_buffer[i]);
 	fprintf(stderr, "\n");
 #endif
+}
+
+/* Forget the keystrokes that were typed ahead, also in a macro being recorded,
+ * as they could be part of a password that is about to be asked for. */
+void discard_typeahead(void)
+{
+	if (waiting_codes == 0)
+		return;
+#ifndef NANO_TINY
+	/* The keys got recorded only when the recording started before they arrived. */
+	if (recording && macro_length >= waiting_codes) {
+		macro_length -= waiting_codes;
+		memset(macro_buffer + macro_length, 0, waiting_codes * sizeof(int));
+	}
+#endif
+	memset(nextcodes, 0, waiting_codes * sizeof(int));
+	waiting_codes = 0;
 }
 
 /* Return the number of key codes waiting in the keystroke buffer. */
@@ -865,13 +906,21 @@ int convert_CSI_sequence(const int *seq, size_t length, int *consumed)
 				   * console/Mach console/Eterm. */
 			return KEY_HOME;
 		case 'I': /* Esc [ I == PageUp on FreeBSD console. */
+#ifdef __APPLE__
+			return FOCUS_IN;  /* But here it means: the terminal got the focus. */
+		case 'O':
+			return FOCUS_OUT;
+#else
 			return KEY_PPAGE;
+#endif
 		case 'L': /* Esc [ L == Insert on ANSI/FreeBSD console. */
 			return KEY_IC;
 #ifndef NANO_TINY
 		case 'M': /* Esc [ M == F1 on FreeBSD console. */
 		case 'N': /* Esc [ N == F2 on FreeBSD console. */
+#ifndef __APPLE__
 		case 'O': /* Esc [ O == F3 on FreeBSD console. */
+#endif
 		case 'P': /* Esc [ P == F4 on FreeBSD console. */
 		case 'Q': /* Esc [ Q == F5 on FreeBSD console. */
 		case 'R': /* Esc [ R == F6 on FreeBSD console. */
@@ -1349,6 +1398,13 @@ int parse_kbinput(WINDOW *frame)
 		case KEY_FRESH:
 #endif
 			return ERR;    /* Ignore this keystroke. */
+#ifdef __APPLE__
+		case FOCUS_IN:
+		case FOCUS_OUT:
+			focused = (keycode == FOCUS_IN);
+			secure_keyboard(focused);
+			return ERR;
+#endif
 
 		default:
 #if (NCURSES_VERSION_PATCH > 20230506) && (NCURSES_VERSION_PATCH < 20231028)
@@ -3609,7 +3665,7 @@ void do_credits(void)
 	const char *credits[CREDIT_LEN] = {
 		NULL,                /* "The nano text editor" */
 		NULL,                /* "version" */
-		VERSION,
+		"9.3",
 		"",
 		NULL,                /* "Brought to you by:" */
 		"Chris Allegretta",

@@ -33,7 +33,16 @@
 #include <langinfo.h>
 #endif
 #include <locale.h>
+#include <sodium.h>
 #include <string.h>
+#include <sys/mman.h>
+#include <sys/resource.h>
+#ifdef __linux__
+#include <sys/prctl.h>
+#endif
+#ifdef __APPLE__
+#include <sys/ptrace.h>
+#endif
 #ifdef HAVE_TERMIOS_H
 #include <termios.h>
 #endif
@@ -232,6 +241,10 @@ void restore_terminal(void)
 	endwin();
 #ifndef NANO_TINY
 	printf("\x1B[?2004l");
+#ifdef __APPLE__
+	secure_keyboard(FALSE);
+	printf("\x1B[?1004l");
+#endif
 	fflush(stdout);
 #endif
 	tcsetattr(STDIN_FILENO, TCSANOW, &original_state);
@@ -321,7 +334,7 @@ void do_exit(void)
 		statusbar(_("Cancelled"));
 }
 
-/* Save the current buffer under the given name (or "nano.<pid>" when nameless)
+/* Save the current buffer under the given name (or "zu.<pid>" when nameless)
  * with suffix ".save".  If needed, the name is further suffixed to be unique. */
 void emergency_save(const char *filename)
 {
@@ -329,7 +342,7 @@ void emergency_save(const char *filename)
 
 	if (*filename == '\0') {
 		plainname = nmalloc(28);
-		sprintf(plainname, "nano.%u", getpid());
+		sprintf(plainname, "zu.%u", getpid());
 	} else
 		plainname = copy_of(filename);
 
@@ -337,11 +350,30 @@ void emergency_save(const char *filename)
 
 	if (*targetname == '\0')
 		fprintf(stderr, _("\nToo many .save files\n"));
+	else if (openfile->key == NULL)
+		fprintf(stderr, _("\nBuffer not written to %s: no password\n"), targetname);
 	else if (write_file(targetname, NULL, SPECIAL, NONOTES))
 		fprintf(stderr, _("\nBuffer written to %s\n"), targetname);
 
 	free(targetname);
 	free(plainname);
+}
+
+/* Keep the plaintext out of core dumps, out of debuggers, and if possible out of swap. */
+static void harden_process(void)
+{
+	struct rlimit limit = { 0, 0 };
+
+	setrlimit(RLIMIT_CORE, &limit);
+#ifdef __linux__
+	prctl(PR_SET_DUMPABLE, 0);
+#endif
+#ifdef __APPLE__
+	ptrace(PT_DENY_ATTACH, 0, NULL, 0);
+#endif
+	/* Lock all memory only when no limit applies, so that no allocation fails. */
+	if (getrlimit(RLIMIT_MEMLOCK, &limit) == 0 && limit.rlim_cur == RLIM_INFINITY)
+		mlockall(MCL_CURRENT | MCL_FUTURE);
 }
 
 /* Die gracefully -- by restoring the terminal state and saving any buffers
@@ -489,13 +521,13 @@ void print_opt(const char *shortflag, const char *longflag, const char *descript
 /* Explain how to properly use nano and its command-line options. */
 void usage(void)
 {
-	printf(_("Usage: nano [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n\n"));
+	printf(_("Usage: zu [OPTIONS] [[+LINE[,COLUMN]] FILE]...\n\n"));
 #ifndef NANO_TINY
 	/* TRANSLATORS: The next two strings are part of the --help output.
 	 * It's best to keep its lines within 80 characters. */
 	printf(_("To place the cursor on a specific line of a file, put the line number with\n"
 				"a '+' before the filename.  The column number can be added after a comma.\n"));
-	printf(_("When a filename is '-', nano reads data from standard input.\n\n"));
+	printf(_("When a filename is '-', zu reads data from standard input.\n\n"));
 	/* TRANSLATORS: The next three are column headers of the --help output. */
 	print_opt(_("Option"), _("Long option"), N_("Meaning"));
 	/* TRANSLATORS: The next forty or so strings are option descriptions
@@ -518,12 +550,8 @@ void usage(void)
 #ifndef NANO_TINY
 	print_opt("-G", "--locking", N_("Use (vim-style) lock files"));
 #endif
-#ifdef ENABLE_HISTORIES
-	if (!ISSET(RESTRICTED))
-		print_opt("-H", "--historylog", N_("Save & reload old search/replace strings"));
-#endif
 #ifdef ENABLE_NANORC
-	print_opt("-I", "--ignorercfiles", N_("Don't look at nanorc files"));
+	print_opt("-I", "--ignorercfiles", N_("Don't look at zurc files"));
 #endif
 #ifndef NANO_TINY
 	print_opt(_("-J <number>"), _("--guidestripe=<number>"),
@@ -582,7 +610,7 @@ void usage(void)
 #endif
 #ifdef ENABLE_NANORC
 	print_opt(_("-f <file>"), _("--rcfile=<file>"),
-					N_("Use only this file for configuring nano"));
+					N_("Use only this file for configuring zu"));
 #endif
 #if defined(ENABLE_BROWSER) || defined(ENABLE_HELP)
 	print_opt("-g", "--showcursor", N_("Show cursor in file browser & help text"));
@@ -652,9 +680,9 @@ void usage(void)
 void version(void)
 {
 #ifdef REVISION
-	printf(" GNU nano from git, %s\n", REVISION);
+	printf(" zu from git, %s\n", REVISION);
 #else
-	printf(_(" GNU nano, version %s\n"), VERSION);
+	printf(_(" zu, version %s\n"), VERSION);
 #endif
 #ifndef NANO_TINY
 	/* TRANSLATORS: The %s is the year of the latest release. */
@@ -698,7 +726,7 @@ void version(void)
 	printf(" --enable-mouse");
 #endif
 #ifdef ENABLE_NANORC
-	printf(" --enable-nanorc");
+	printf(" --enable-zurc");
 #endif
 #ifdef ENABLE_MULTIBUFFER
 	printf(" --enable-multibuffer");
@@ -728,9 +756,6 @@ void version(void)
 #ifndef ENABLE_EXTRA
 	printf(" --disable-extra");
 #endif
-#ifndef ENABLE_FORMATTER
-	printf(" --disable-formatter");
-#endif
 #ifndef ENABLE_HELP
 	printf(" --disable-help");
 #endif
@@ -740,14 +765,8 @@ void version(void)
 #ifndef ENABLE_JUSTIFY
 	printf(" --disable-justify");
 #endif
-#ifndef HAVE_LIBMAGIC
-	printf(" --disable-libmagic");
-#endif
 #ifndef ENABLE_LINENUMBERS
 	printf(" --disable-linenumbers");
-#endif
-#ifndef ENABLE_LINTER
-	printf(" --disable-linter");
 #endif
 #ifndef ENABLE_MOUSE
 	printf(" --disable-mouse");
@@ -756,13 +775,10 @@ void version(void)
 	printf(" --disable-multibuffer");
 #endif
 #ifndef ENABLE_NANORC
-	printf(" --disable-nanorc");
+	printf(" --disable-zurc");
 #endif
 #ifndef ENABLE_OPERATINGDIR
 	printf(" --disable-operatingdir");
-#endif
-#ifndef ENABLE_SPELLER
-	printf(" --disable-speller");
 #endif
 #ifndef ENABLE_TABCOMP
 	printf(" --disable-tabcomp");
@@ -886,6 +902,10 @@ bool scoop_stdin(void)
 	/* Restore the original ^C handler. */
 	restore_handler_for_Ctrl_C();
 
+	/* The text can be kept only with a password. */
+	if (!give_key_to_new_buffer(""))
+		return FALSE;
+
 	if (!ISSET(VIEW_MODE) && openfile->totsize > 0)
 		set_modified();
 
@@ -936,7 +956,7 @@ void set_up_signal_handlers(void)
 #endif
 
 #if !defined(NANO_TINY) && !defined(DEBUG)
-	if (getenv("NANO_NOCATCH") == NULL) {
+	if (getenv("ZU_NOCATCH") == NULL) {
 		/* Trap SIGSEGV and SIGABRT to save any changed buffers and reset
 		 * the terminal to a usable state.  Reset these handlers to their
 		 * defaults as soon as their signal fires. */
@@ -958,7 +978,7 @@ void handle_hupterm(int signal)
 /* Handler for SIGSEGV (segfault) and SIGABRT (abort). */
 void handle_crash(int signal)
 {
-	die(_("Sorry! Nano crashed!  Code: %d.  Please report a bug.\n"), signal);
+	die(_("Sorry! Zu crashed!  Code: %d.  Please report a bug.\n"), signal);
 }
 #endif
 
@@ -974,7 +994,7 @@ void suspend_nano(int signal)
 	printf("\n\n");
 
 	/* Display our helpful message. */
-	printf(_("Use \"fg\" to return to nano.\n"));
+	printf(_("Use \"fg\" to return to zu.\n"));
 	fflush(stdout);
 
 	/* The suspend keystroke must not elicit cursor-position display. */
@@ -1233,6 +1253,12 @@ void terminal_init(void)
 #ifndef NANO_TINY
 	/* Tell the terminal to enable bracketed pastes. */
 	printf("\x1B[?2004h");
+#ifdef __APPLE__
+	/* Shield the keystrokes, and have the terminal report when it loses
+	 * or gets the focus, to shield them only while it has the focus. */
+	secure_keyboard(TRUE);
+	printf("\x1B[?1004h");
+#endif
 	fflush(stdout);
 #endif
 }
@@ -1850,6 +1876,11 @@ int main(int argc, char **argv)
 	/* Back up the terminal settings so that they can be restored. */
 	tcgetattr(STDIN_FILENO, &original_state);
 
+	harden_process();
+
+	if (sodium_init() < 0)
+		die("sodium_init() failed\n");
+
 #if defined(F_GETFL) && defined(F_SETFL)
 	/* Get the state of standard input and ensure it uses blocking mode. */
 	stdin_flags = fcntl(STDIN_FILENO, F_GETFL, 0);
@@ -2311,6 +2342,9 @@ int main(int argc, char **argv)
 	/* Initialize the pointers for the Search/Replace/Execute histories. */
 	history_init();
 
+	/* Never save search strings, as they can reveal what a buffer contains. */
+	UNSET(HISTORYLOG);
+
 	/* If we need history files, verify that we have a directory for them,
 	 * and when not, cancel the options. */
 	if ((ISSET(HISTORYLOG) || ISSET(POSITIONLOG)) && !have_statedir()) {
@@ -2493,6 +2527,11 @@ int main(int argc, char **argv)
 	/* Tell ncurses to transform bracketed-paste sequences into keycodes. */
 	define_key("\e[200~", START_OF_PASTE);
 	define_key("\e[201~", END_OF_PASTE);
+#ifdef __APPLE__
+	/* And focus reports, also when terminfo gives them other keycodes. */
+	define_key("\e[I", FOCUS_IN);
+	define_key("\e[O", FOCUS_OUT);
+#endif
 #endif
 #endif /* NANO_TINY */
 
@@ -2636,11 +2675,16 @@ int main(int argc, char **argv)
 		die(_("Standard input is not a terminal\n"));
 
 	/* If no filenames were given, or all of them were invalid things like
-	 * directories, then open a blank buffer and allow editing.  Otherwise,
-	 * switch from the last opened file to the next, that is: the first. */
+	 * directories, then open a blank buffer and allow editing -- but not
+	 * when the user declined to open a file, nor without a new password.
+	 * Otherwise, switch from the last opened file to the next, that is:
+	 * the first. */
 	if (openfile == NULL) {
-		open_buffer("", TRUE);
 		UNSET(VIEW_MODE);
+		if (declined_to_open || !open_buffer("", TRUE)) {
+			final_status = 2;
+			finish();
+		}
 	}
 #ifdef ENABLE_MULTIBUFFER
 	else {
@@ -2670,7 +2714,7 @@ int main(int argc, char **argv)
 #ifdef ENABLE_HELP
 	if (openfile->filename[0] == '\0' && openfile->totsize == 0 &&
 				openfile->next == openfile && !ISSET(NO_HELP) && NOTREBOUND)
-		statusbar(_("Welcome to nano.  For basic help, type Ctrl+G."));
+		statusbar(_("Welcome to zu.  For basic help, type Ctrl+G."));
 #endif
 
 #ifdef ENABLE_LINENUMBERS

@@ -1,48 +1,48 @@
-pkgdata_DATA =	asm.nanorc \
-		autoconf.nanorc \
-		awk.nanorc \
-		changelog.nanorc \
-		cmake.nanorc \
-		c.nanorc \
-		css.nanorc \
-		default.nanorc \
-		email.nanorc \
-		go.nanorc \
-		groff.nanorc \
-		guile.nanorc \
-		html.nanorc \
-		java.nanorc \
-		javascript.nanorc \
-		json.nanorc \
-		lua.nanorc \
-		makefile.nanorc \
-		man.nanorc \
-		markdown.nanorc \
-		nanohelp.nanorc \
-		nanorc.nanorc \
-		nftables.nanorc \
-		objc.nanorc \
-		ocaml.nanorc \
-		patch.nanorc \
-		perl.nanorc \
-		php.nanorc \
-		po.nanorc \
-		python.nanorc \
-		ruby.nanorc \
-		rust.nanorc \
-		sh.nanorc \
-		sql.nanorc \
-		tcl.nanorc \
-		tex.nanorc \
-		texinfo.nanorc \
-		xml.nanorc \
-		yaml.nanorc
+pkgdata_DATA =	asm.zurc \
+		autoconf.zurc \
+		awk.zurc \
+		changelog.zurc \
+		cmake.zurc \
+		c.zurc \
+		css.zurc \
+		default.zurc \
+		email.zurc \
+		go.zurc \
+		groff.zurc \
+		guile.zurc \
+		html.zurc \
+		java.zurc \
+		javascript.zurc \
+		json.zurc \
+		lua.zurc \
+		makefile.zurc \
+		man.zurc \
+		markdown.zurc \
+		nftables.zurc \
+		objc.zurc \
+		ocaml.zurc \
+		patch.zurc \
+		perl.zurc \
+		php.zurc \
+		po.zurc \
+		python.zurc \
+		ruby.zurc \
+		rust.zurc \
+		sh.zurc \
+		sql.zurc \
+		tcl.zurc \
+		tex.zurc \
+		texinfo.zurc \
+		xml.zurc \
+		yaml.zurc \
+		zuhelp.zurc \
+		zurc.zurc
 
 nobase_pkgdata_DATA = \
-		extra/ada.nanorc \
-		extra/fortran.nanorc \
-		extra/haskell.nanorc \
-		extra/povray.nanorc \
-		extra/spec.nanorc
+		extra/ada.zurc \
+		extra/fortran.zurc \
+		extra/haskell.zurc \
+		extra/povray.zurc \
+		extra/spec.zurc
 
 EXTRA_DIST = $(pkgdata_DATA) $(nobase_pkgdata_DATA)

@@ -1,5 +1,6 @@
-This file lists people who have made significant contributions to the
-nano editor.  Please see the ChangeLog for specific changes by author.
+This file lists people who have made significant contributions to zu
+and to the nano editor.  Please see the ChangeLog for specific changes
+by author.
 ----------------------------------------------------------------------
 
 Chris Allegretta <chrisa@asty.org>
@@ -74,3 +75,6 @@ Marco Diego Aurélio Mesquita <marcodiegomesquita@gmail.com>
 
 Brand Huntsman <alpha@qzx.com>
 	* The delayed parsing of syntax files.
+
+René Coignard <contact@renecoignard.com>
+        * Author of zu, the fork of nano for editing encrypted text files.
